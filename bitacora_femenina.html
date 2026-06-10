@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#185FA5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Salud Ciclo">
+<meta name="description" content="Bitácora de salud complementaria: ciclo menstrual, síntomas, dolor y bienestar">
+<title>Bitácora de Salud</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{font-size:48px;}
+body{font-size:1rem;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.4;background:#f4f7fb;color:#1a1a1a;}
+.nav{display:flex;overflow-x:auto;gap:0;border-bottom:2px solid #c8d8ee;background:#fff;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(24,95,165,0.08);}
+.nav::-webkit-scrollbar{display:none;}
+.ntab{flex:0 0 auto;padding:.38rem .52rem;font-size:.42rem;font-weight:600;cursor:pointer;color:#999;border-bottom:3px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:.15rem;}
+.ntab.on{color:#185FA5;border-bottom-color:#185FA5;}
+.panel{display:none;padding:.52rem;}
+.panel.on{display:block;}
+.sec{font-size:.32rem;font-weight:700;color:#185FA5;text-transform:uppercase;letter-spacing:.07em;margin:.6rem 0 .28rem;display:flex;align-items:center;gap:.15rem;}
+.fld{display:flex;flex-direction:column;gap:.16rem;margin-bottom:.38rem;}
+.fld label{font-size:.42rem;color:#555;font-weight:600;}
+.fld input,.fld select,.fld textarea{font-size:.42rem;padding:.32rem .38rem;border:1.5px solid #e0c0cc;border-radius:.28rem;background:#fff;color:#1a1a1a;width:100%;-webkit-appearance:none;appearance:none;}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:#185FA5;box-shadow:0 0 0 2px rgba(24,95,165,0.1);}
+.fld textarea{resize:vertical;min-height:2rem;line-height:1.5;}
+.fld .hint{font-size:.3rem;color:#bbb;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.32rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.32rem;}
+.slider-wrap{background:#f0f4f8;border-radius:.28rem;padding:.35rem .4rem;margin-bottom:.38rem;border:1px solid #d0dff0;}
+.slider-lbl{font-size:.42rem;font-weight:600;color:#1a1a1a;margin-bottom:.25rem;}
+.slider-row{display:flex;align-items:center;gap:.25rem;}
+.slider-row .edge{font-size:.3rem;color:#999;white-space:nowrap;}
+.sval{font-size:.6rem;font-weight:700;min-width:1rem;text-align:right;}
+input[type=range]{flex:1;height:.2rem;-webkit-appearance:none;appearance:none;border-radius:.1rem;outline:none;cursor:pointer;background:linear-gradient(to right,#185FA5 0%,#185FA5 0%,#e0c0cc 0%,#e0c0cc 100%);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:.72rem;height:.72rem;border-radius:50%;background:#185FA5;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1.5px #185FA5;}
+input[type=range]::-moz-range-thumb{width:.68rem;height:.68rem;border-radius:50%;background:#185FA5;cursor:pointer;border:2px solid #fff;}
+input[type=range]::-moz-range-track{height:.2rem;background:#e0c0cc;border-radius:.1rem;}
+input[type=range]::-moz-range-progress{height:.2rem;background:#185FA5;border-radius:.1rem;}
+.slider-sub{display:flex;justify-content:space-between;font-size:.28rem;color:#bbb;margin-top:.15rem;}
+.sym-grid{display:flex;flex-wrap:wrap;gap:.18rem;}
+.sb{padding:.25rem .35rem;border:1.5px solid #e0c0cc;border-radius:.55rem;font-size:.37rem;cursor:pointer;background:#fff;color:#777;line-height:1;user-select:none;}
+.sb.on{background:#E6F1FB;border-color:#185FA5;color:#0C447C;font-weight:600;}
+.sb.on-blue{background:#e3f0ff;border-color:#1565C0;color:#0D47A1;font-weight:600;}
+.btn{width:100%;padding:.4rem;font-size:.42rem;font-weight:600;border-radius:.28rem;cursor:pointer;border:1.5px solid #e0c0cc;background:#fff;color:#1a1a1a;margin-bottom:.28rem;display:flex;align-items:center;justify-content:center;gap:.2rem;}
+.btn:active{opacity:.7;}
+.btn-blue{background:#185FA5;color:#fff;border:none;}
+.btn-blue:active{background:#0C447C;}
+.btn-purple{background:#7B1FA2;color:#fff;border:none;}
+.btn-purple:active{background:#4A148C;}
+.btn-green{background:#2E7D32;color:#fff;border:none;}
+.btn-green:active{background:#1B5E20;}
+.btn-red{background:#fff0f0;color:#A32D2D;border:1.5px solid #f09595;}
+.toast-bar{display:none;background:#E6F1FB;border:1.5px solid #85B7EB;border-radius:.28rem;padding:.32rem .38rem;font-size:.38rem;color:#0C447C;font-weight:600;text-align:center;margin-bottom:.32rem;}
+.mc{background:#f0f4f8;border-radius:.28rem;padding:.35rem .4rem;border:1px solid #d0dff0;}
+.mc .lbl{font-size:.3rem;color:#185FA5;margin-bottom:.1rem;font-weight:600;}
+.mc .val{font-size:.65rem;font-weight:700;color:#1a1a1a;}
+.card{background:#fff;border:1.5px solid #d0dff0;border-radius:.38rem;padding:.45rem;margin-bottom:.32rem;}
+.card-title{font-size:.42rem;font-weight:700;margin-bottom:.1rem;color:#185FA5;}
+.card-desc{font-size:.35rem;color:#777;margin-bottom:.35rem;line-height:1.5;}
+.info-box{background:#E6F1FB;border:1.5px solid #85B7EB;border-radius:.28rem;padding:.32rem .35rem;font-size:.35rem;color:#0C447C;margin-bottom:.35rem;line-height:1.5;}
+.warn-box{background:#fff8e1;border:1.5px solid #FFD54F;border-radius:.28rem;padding:.32rem .35rem;font-size:.35rem;color:#5D4037;margin-bottom:.28rem;line-height:1.5;}
+.ok-box{background:#E8F5E9;border:1.5px solid #A5D6A7;border-radius:.28rem;padding:.32rem .35rem;font-size:.35rem;color:#2E7D32;margin-bottom:.28rem;line-height:1.5;}
+.del-btn{width:100%;padding:.32rem;background:#fff0f0;border:1.5px solid #f09595;color:#A32D2D;border-radius:.25rem;cursor:pointer;font-size:.35rem;display:flex;align-items:center;justify-content:center;gap:.15rem;margin-top:.2rem;}
+.hr-card{background:#fff;border:1.5px solid #d0dff0;border-radius:.28rem;padding:.32rem .35rem;margin-bottom:.2rem;}
+.hr-date{font-size:.3rem;color:#185FA5;margin-bottom:.1rem;font-weight:600;}
+.hr-row2{display:flex;align-items:center;justify-content:space-between;}
+.pain-pill{display:inline-block;padding:.1rem .3rem;border-radius:.5rem;font-size:.35rem;font-weight:700;}
+.chart-w{position:relative;width:100%;height:5rem;margin:.25rem 0 .5rem;}
+.corr-item{display:flex;align-items:center;justify-content:space-between;padding:.28rem 0;border-bottom:1.5px solid #d0dff0;}
+.corr-badge{font-size:.3rem;font-weight:700;padding:.07rem .25rem;border-radius:.4rem;}
+.badge-hi{background:#E6F1FB;color:#0C447C;}
+.badge-md{background:#fff8e1;color:#5D4037;}
+.badge-lo{background:#E8F5E9;color:#2E7D32;}
+.med-card{background:#f0f4f8;border-radius:.28rem;padding:.35rem;margin-bottom:.28rem;border:1px solid #d0dff0;}
+.restore-zone{border:2px dashed #e0c0cc;border-radius:.28rem;padding:.6rem .4rem;text-align:center;cursor:pointer;font-size:.38rem;color:#185FA5;}
+.phase-badge{display:inline-block;padding:.08rem .28rem;border-radius:.4rem;font-size:.32rem;font-weight:700;margin-bottom:.15rem;}
+.phase-mens{background:#E6F1FB;color:#0C447C;}
+.phase-fol{background:#E8F5E9;color:#2E7D32;}
+.phase-ov{background:#E3F2FD;color:#1565C0;}
+.phase-lut{background:#FFF8E1;color:#5D4037;}
+.cycle-bar{width:100%;height:.55rem;border-radius:.28rem;overflow:hidden;display:flex;margin:.2rem 0;}
+.cycle-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:.22rem;font-weight:700;color:#fff;}
+.perfil-avatar{width:2rem;height:2rem;border-radius:50%;background:linear-gradient(135deg,#185FA5,#7B1FA2);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#fff;margin:0 auto .3rem;}
+.perfil-name{text-align:center;font-size:.55rem;font-weight:700;color:#185FA5;margin-bottom:.1rem;}
+.perfil-sub{text-align:center;font-size:.35rem;color:#888;margin-bottom:.4rem;}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="ntab on" onclick="T('perfil')">&#128100; Perfil</div>
+  <div class="ntab" onclick="T('ciclo')">&#x1FA78; Ciclo</div>
+  <div class="ntab" onclick="T('reg')">&#9998; Registro</div>
+  <div class="ntab" onclick="T('med')">&#128138; Medicaci&#xF3;n</div>
+  <div class="ntab" onclick="T('lab')">&#128300; Lab</div>
+  <div class="ntab" onclick="T('hist')">&#128337; Historial</div>
+  <div class="ntab" onclick="T('corr')">&#128200; Correlaci&#xF3;n</div>
+  <div class="ntab" onclick="T('backup')">&#128190; Respaldo</div>
+</div>
+
+<!-- PERFIL -->
+<div id="panel-perfil" class="panel on">
+  <div id="toast-p" class="toast-bar"></div>
+  <div style="margin:.4rem 0 .6rem;">
+    <div class="perfil-avatar" id="avatar-icon">&#x1FA78;</div>
+    <div class="perfil-name" id="perfil-nombre-display">Mi perfil</div>
+    <div class="perfil-sub" id="perfil-sub-display">Completa tu informaci&#xF3;n</div>
+  </div>
+
+  <div class="sec">Informaci&#xF3;n personal</div>
+  <div class="g2">
+    <div class="fld"><label>Nombre</label><input type="text" id="p-nombre" placeholder="Tu nombre"></div>
+    <div class="fld"><label>Fecha de nacimiento</label><input type="date" id="p-fnac"></div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>Sexo biol&#xF3;gico</label>
+      <select id="p-sexo">
+        <option value="femenino">Femenino</option>
+        <option value="masculino">Masculino</option>
+        <option value="intersex">Intersex</option>
+      </select>
+    </div>
+    <div class="fld"><label>G&#xE9;nero</label>
+      <select id="p-genero">
+        <option value="mujer">Mujer</option>
+        <option value="hombre">Hombre</option>
+        <option value="no_binario">No binario</option>
+        <option value="prefiero_no">Prefiero no decir</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="fld"><label>Peso (kg)</label><input type="number" id="p-peso" placeholder="60" inputmode="decimal" step="0.1"></div>
+    <div class="fld"><label>Estatura (cm)</label><input type="number" id="p-estatura" placeholder="160" inputmode="numeric"></div>
+    <div class="fld"><label>Tipo de sangre</label>
+      <select id="p-sangre">
+        <option value="">N/A</option>
+        <option>O+</option><option>O-</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sec">Informaci&#xF3;n ginecol&#xF3;gica</div>
+  <div class="g2">
+    <div class="fld"><label>Estado reproductivo</label>
+      <select id="p-repro">
+        <option value="regular">Ciclos regulares</option>
+        <option value="irregular">Ciclos irregulares</option>
+        <option value="embarazada">Embarazada</option>
+        <option value="lactancia">Lactancia</option>
+        <option value="menopausia">Menopausia</option>
+        <option value="posmenopausia">Posmenopausia</option>
+        <option value="sin_ciclo">Sin ciclo (anticonceptivos)</option>
+      </select>
+    </div>
+    <div class="fld"><label>M&#xE9;todo anticonceptivo</label>
+      <select id="p-anticon">
+        <option value="ninguno">Ninguno</option>
+        <option value="pildora">P&#xED;ldora combinada</option>
+        <option value="pildora_mini">Minip&#xED;ldora</option>
+        <option value="diu_hormonal">DIU hormonal</option>
+        <option value="diu_cobre">DIU de cobre</option>
+        <option value="implante">Implante</option>
+        <option value="inyeccion">Inyecci&#xF3;n</option>
+        <option value="preservativo">Preservativo</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>Duraci&#xF3;n promedio del ciclo (d&#xED;as)</label><input type="number" id="p-ciclo-dur" placeholder="28" min="15" max="60" inputmode="numeric"></div>
+    <div class="fld"><label>Duraci&#xF3;n promedio de menstruaci&#xF3;n (d&#xED;as)</label><input type="number" id="p-mens-dur" placeholder="5" min="1" max="15" inputmode="numeric"></div>
+  </div>
+
+  <div class="sec">Condiciones de salud conocidas</div>
+  <div class="sym-grid" id="cond-grid">
+    <div class="sb" onclick="tS(this)">Endometriosis</div>
+    <div class="sb" onclick="tS(this)">S&#xED;ndrome de ovario poli qu&#xED;stico (SOP)</div>
+    <div class="sb" onclick="tS(this)">Fibromas uterinos</div>
+    <div class="sb" onclick="tS(this)">Tiroides (hipo/hiper)</div>
+    <div class="sb" onclick="tS(this)">Diabetes</div>
+    <div class="sb" onclick="tS(this)">Anemia</div>
+    <div class="sb" onclick="tS(this)">Migraña</div>
+    <div class="sb" onclick="tS(this)">Bruxismo</div>
+    <div class="sb" onclick="tS(this)">Fibromialgia</div>
+    <div class="sb" onclick="tS(this)">Lupus</div>
+    <div class="sb" onclick="tS(this)">Artritis</div>
+    <div class="sb" onclick="tS(this)">Depresi&#xF3;n / Ansiedad</div>
+    <div class="sb" onclick="tS(this)">TDPM (disforia premenstrual)</div>
+    <div class="sb" onclick="tS(this)">Vaginismo</div>
+  </div>
+  <div class="fld" style="margin-top:.35rem;"><label>Otra condici&#xF3;n diagn&#xF3;sticada</label><input type="text" id="p-otra-cond" placeholder="Escribe aqu&#xED;..."></div>
+
+  <div class="sec">Contacto m&#xE9;dico</div>
+  <div class="g2">
+    <div class="fld"><label>M&#xE9;dico / Ginec&#xF3;loga</label><input type="text" id="p-medico" placeholder="Nombre del m&#xE9;dico"></div>
+    <div class="fld"><label>Tel&#xE9;fono de emergencia</label><input type="tel" id="p-tel" placeholder="+52 ..."></div>
+  </div>
+  <div class="fld"><label>Notas m&#xE9;dicas importantes</label><textarea id="p-notas-med" placeholder="Alergias, cirugías previas, notas importantes..."></textarea></div>
+
+  <button class="btn btn-blue" onclick="guardarPerfil()" style="margin-top:.2rem;">&#128190; Guardar perfil</button>
+</div>
+
+<!-- CICLO -->
+<div id="panel-ciclo" class="panel">
+  <div id="toast-c" class="toast-bar"></div>
+
+  <div class="sec">Estado actual del ciclo</div>
+  <div id="ciclo-estado" class="card">
+    <div class="card-desc" style="margin:0;text-align:center;padding:.2rem 0;">Registra tu &#xFA;ltima menstruaci&#xF3;n para calcular tu fase actual.</div>
+  </div>
+
+  <div class="sec">Registrar menstruaci&#xF3;n</div>
+  <div class="card">
+    <div class="g2">
+      <div class="fld"><label>Fecha de inicio</label><input type="date" id="c-inicio"></div>
+      <div class="fld"><label>Fecha de fin (si ya termin&#xF3;)</label><input type="date" id="c-fin"></div>
+    </div>
+    <div class="slider-wrap" style="margin-bottom:.28rem;">
+      <div class="slider-lbl">Intensidad del flujo</div>
+      <div class="slider-row">
+        <span class="edge">M&#xED;nimo</span>
+        <input type="range" min="1" max="5" value="3" step="1" id="c-flujo" oninput="updR(this,'c-flujo-v',0)">
+        <span class="edge">Abundante</span>
+        <span class="sval" id="c-flujo-v">3</span>
+      </div>
+      <div class="slider-sub"><span>Manchado</span><span>Ligero</span><span>Moderado</span><span>Abundante</span><span>Muy abundante</span></div>
+    </div>
+    <div class="fld"><label>Color del flujo</label>
+      <select id="c-color">
+        <option value="">&#8212; seleccionar &#8212;</option>
+        <option>Rojo brillante</option>
+        <option>Rojo oscuro</option>
+        <option>Caf&#xE9; / Marr&#xF3;n</option>
+        <option>Rosa claro</option>
+        <option>Naranja</option>
+        <option>Negro / muy oscuro</option>
+      </select>
+    </div>
+    <div class="fld"><label>Consistencia / coágulos</label>
+      <select id="c-coag">
+        <option value="">&#8212; seleccionar &#8212;</option>
+        <option>Sin coágulos</option>
+        <option>Coágulos peque&#xF1;os</option>
+        <option>Coágulos medianos</option>
+        <option>Coágulos grandes</option>
+      </select>
+    </div>
+    <div class="fld"><label>Notas del flujo</label><textarea id="c-notas" placeholder="Observaciones adicionales..."></textarea></div>
+    <button class="btn btn-blue" onclick="guardarCiclo()">&#127801;#x1F9F4; Registrar menstruaci&#xF3;n</button>
+  </div>
+
+  <div class="sec">Historial de ciclos</div>
+  <div id="ciclo-hist"></div>
+</div>
+
+<!-- REGISTRO DIARIO -->
+<div id="panel-reg" class="panel">
+  <div id="toast-r" class="toast-bar"></div>
+
+  <div class="sec">Fecha y hora</div>
+  <div class="g2">
+    <div class="fld"><label>Fecha</label><input type="date" id="r-fecha"></div>
+    <div class="fld"><label>Hora</label><input type="time" id="r-hora"></div>
+  </div>
+  <div id="r-fase-hoy" style="margin-bottom:.35rem;"></div>
+
+  <div class="sec">&#127801;#x1F9F4; Ciclo#x1F�E5; Ciclo menstrual hoy</div>
+  <div class="g2">
+    <div class="fld"><label>&#xBF;Est&#xE1;s menstruando hoy?</label>
+      <select id="r-mens" onchange="toggleMensFields()">
+        <option value="no">No</option>
+        <option value="si">S&#xED;</option>
+        <option value="manchado">Manchado / spotting</option>
+      </select>
+    </div>
+    <div class="fld"><label>D&#xED;a del ciclo (aprox.)</label><input type="number" id="r-dia-ciclo" placeholder="ej. 14" min="1" max="60" inputmode="numeric"></div>
+  </div>
+  <div id="mens-fields" style="display:none;">
+    <div class="slider-wrap">
+      <div class="slider-lbl">Intensidad del flujo hoy</div>
+      <div class="slider-row">
+        <span class="edge">M&#xED;nimo</span>
+        <input type="range" min="1" max="5" value="3" step="1" id="r-flujo" oninput="updR(this,'r-flujo-v',0)">
+        <span class="edge">Abundante</span>
+        <span class="sval" id="r-flujo-v">3</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">&#128293; C&#xF3;licos y dolor pelviano</div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Intensidad de c&#xF3;licos menstruales</div>
+    <div class="slider-row">
+      <span class="edge">0</span>
+      <input type="range" min="0" max="10" value="0" step="1" id="r-colico" oninput="updD2(this,'r-colico-v','#185FA5')">
+      <span class="edge">10</span>
+      <span class="sval" id="r-colico-v" style="color:#3B6D11;">0</span>
+    </div>
+    <div class="slider-sub"><span>Sin c&#xF3;licos</span><span>Moderados</span><span>Incapacitantes</span></div>
+  </div>
+  <div class="fld"><label>Tipo de c&#xF3;lico</label>
+    <select id="r-tipo-colico">
+      <option value="">&#8212; Sin c&#xF3;licos &#8212;</option>
+      <option>Tipo calambre</option>
+      <option>Pulsante / lat&#xED;dos</option>
+      <option>Opresivo</option>
+      <option>Tipo pun&#xF1;alada</option>
+      <option>Irradiado a espalda baja</option>
+      <option>Irradiado a muslos / piernas</option>
+      <option>Irradiado al recto</option>
+    </select>
+  </div>
+
+  <div class="sec">&#128565; Dolor general</div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Nivel de dolor general (0&#x2013;10)</div>
+    <div class="slider-row">
+      <span class="edge">0</span>
+      <input type="range" min="0" max="10" value="0" step="1" id="r-dolor" oninput="updD(this)">
+      <span class="edge">10</span>
+      <span class="sval" id="r-dolor-v" style="color:#3B6D11;">0</span>
+    </div>
+    <div class="slider-sub"><span>Sin dolor</span><span>Moderado</span><span>Insoportable</span></div>
+  </div>
+  <div class="fld"><label>Localizaci&#xF3;n del dolor</label>
+    <div class="sym-grid" id="dolor-loc-grid">
+      <div class="sb" onclick="tS(this)">Abdomen bajo</div>
+      <div class="sb" onclick="tS(this)">Pelvis</div>
+      <div class="sb" onclick="tS(this)">Espalda baja / lumbar</div>
+      <div class="sb" onclick="tS(this)">Espalda alta</div>
+      <div class="sb" onclick="tS(this)">Cabeza / migraña</div>
+      <div class="sb" onclick="tS(this)">Senos / mamas</div>
+      <div class="sb" onclick="tS(this)">Cuello / hombros</div>
+      <div class="sb" onclick="tS(this)">Muslos</div>
+      <div class="sb" onclick="tS(this)">Piernas</div>
+      <div class="sb" onclick="tS(this)">Articulaciones</div>
+      <div class="sb" onclick="tS(this)">Mandíbula / ATM</div>
+      <div class="sb" onclick="tS(this)">Todo el cuerpo</div>
+    </div>
+  </div>
+
+  <div class="sec">&#128760; Bruxismo y mandíbula</div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Intensidad del bruxismo / tensi&#xF3;n mandibular</div>
+    <div class="slider-row">
+      <span class="edge">0</span>
+      <input type="range" min="0" max="10" value="0" step="1" id="r-brux" oninput="updD2(this,'r-brux-v','#7B1FA2')">
+      <span class="edge">10</span>
+      <span class="sval" id="r-brux-v" style="color:#3B6D11;">0</span>
+    </div>
+  </div>
+  <div class="fld"><label>Síntomas de bruxismo</label>
+    <div class="sym-grid">
+      <div class="sb" onclick="tS(this)">Rechinar dientes noche</div>
+      <div class="sb" onclick="tS(this)">Apretar dientes d&#xED;a</div>
+      <div class="sb" onclick="tS(this)">Dolor mandibular</div>
+      <div class="sb" onclick="tS(this)">Click al abrir boca</div>
+      <div class="sb" onclick="tS(this)">Dolor de o&#xED;do</div>
+      <div class="sb" onclick="tS(this)">Dolor de cuello</div>
+      <div class="sb" onclick="tS(this)">Cefalea matutina</div>
+      <div class="sb" onclick="tS(this)">Desgaste dental</div>
+    </div>
+  </div>
+
+  <div class="sec">&#128139; S&#xED;ntomas premenstruales / hormonales</div>
+  <div class="sym-grid" id="sym-pms">
+    <div class="sb" onclick="tS(this)">Hinchaz&#xF3;n abdominal</div>
+    <div class="sb" onclick="tS(this)">Sensibilidad en senos</div>
+    <div class="sb" onclick="tS(this)">Retenci&#xF3;n de l&#xED;quidos</div>
+    <div class="sb" onclick="tS(this)">Acn&#xE9; / granos</div>
+    <div class="sb" onclick="tS(this)">Antojos / hambre excesiva</div>
+    <div class="sb" onclick="tS(this)">N&#xE1;useas</div>
+    <div class="sb" onclick="tS(this)">V&#xF3;mito</div>
+    <div class="sb" onclick="tS(this)">Mareo</div>
+    <div class="sb" onclick="tS(this)">Diarrea</div>
+    <div class="sb" onclick="tS(this)">Estre&#xF1;imiento</div>
+    <div class="sb" onclick="tS(this)">Flujo vaginal inusual</div>
+    <div class="sb" onclick="tS(this)">Picaz&#xF3;n vaginal</div>
+    <div class="sb" onclick="tS(this)">Dolor en relaciones</div>
+    <div class="sb" onclick="tS(this)">Sangrado intermenstrual</div>
+    <div class="sb" onclick="tS(this)">Sofocones / calores</div>
+    <div class="sb" onclick="tS(this)">Sudoraci&#xF3;n nocturna</div>
+    <div class="sb" onclick="tS(this)">Fatiga</div>
+    <div class="sb" onclick="tS(this)">Insomnio</div>
+    <div class="sb" onclick="tS(this)">Visi&#xF3;n borrosa</div>
+    <div class="sb" onclick="tS(this)">Palpitaciones</div>
+    <div class="sb" onclick="tS(this)">Dolor en ojos</div>
+    <div class="sb" onclick="tS(this)">Ojo reseco</div>
+    <div class="sb" onclick="tS(this)">Ardor de ojos</div>
+  </div>
+  <div class="fld" style="margin-top:.3rem;"><label>Otro s&#xED;ntoma f&#xED;sico</label><input type="text" id="r-sex" placeholder="Desc&#xED;belo aqu&#xED;..."></div>
+
+  <div class="sec">&#129296; Estado emocional y mental</div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Nivel de estr&#xE9;s</div>
+    <div class="slider-row">
+      <span class="edge">Bajo</span>
+      <input type="range" min="1" max="5" value="2" step="1" id="r-est" oninput="updR(this,'r-est-v',0)">
+      <span class="edge">Alto</span>
+      <span class="sval" id="r-est-v">2</span>
+    </div>
+  </div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Estado de &#xE1;nimo general</div>
+    <div class="slider-row">
+      <span class="edge">Muy bajo</span>
+      <input type="range" min="1" max="5" value="3" step="1" id="r-animo" oninput="updR(this,'r-animo-v',0)">
+      <span class="edge">Muy bien</span>
+      <span class="sval" id="r-animo-v">3</span>
+    </div>
+  </div>
+  <div class="fld"><label>S&#xED;ntomas emocionales / mentales</label>
+    <div class="sym-grid">
+      <div class="sb" onclick="tS(this)">Irritabilidad</div>
+      <div class="sb" onclick="tS(this)">Llanto f&#xE1;cil</div>
+      <div class="sb" onclick="tS(this)">Ansiedad</div>
+      <div class="sb" onclick="tS(this)">Tristeza / depresi&#xF3;n</div>
+      <div class="sb" onclick="tS(this)">Cambios de humor</div>
+      <div class="sb" onclick="tS(this)">Dificultad para concentrarse</div>
+      <div class="sb" onclick="tS(this)">Falta de motivaci&#xF3;n</div>
+      <div class="sb" onclick="tS(this)">Sensaci&#xF3;n de agobio</div>
+      <div class="sb" onclick="tS(this)">Ira / agresividad</div>
+      <div class="sb" onclick="tS(this)">Ataques de p&#xE1;nico</div>
+    </div>
+  </div>
+
+  <div class="sec">&#128170; Dolor muscular</div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Intensidad del dolor muscular</div>
+    <div class="slider-row">
+      <span class="edge">0</span>
+      <input type="range" min="0" max="10" value="0" step="1" id="r-musc" oninput="updD2(this,'r-musc-v','#1565C0')">
+      <span class="edge">10</span>
+      <span class="sval" id="r-musc-v" style="color:#3B6D11;">0</span>
+    </div>
+  </div>
+  <div class="fld"><label>Zonas de dolor muscular</label>
+    <div class="sym-grid">
+      <div class="sb" onclick="tS(this)">Espalda alta</div>
+      <div class="sb" onclick="tS(this)">Espalda baja</div>
+      <div class="sb" onclick="tS(this)">Cuello</div>
+      <div class="sb" onclick="tS(this)">Hombros</div>
+      <div class="sb" onclick="tS(this)">Brazos</div>
+      <div class="sb" onclick="tS(this)">Piernas</div>
+      <div class="sb" onclick="tS(this)">Pantorrillas</div>
+      <div class="sb" onclick="tS(this)">Caderas</div>
+      <div class="sb" onclick="tS(this)">Todo el cuerpo</div>
+    </div>
+  </div>
+
+  <div class="sec">&#127774; Sue&#xF1;o</div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Horas dormidas</div>
+    <div class="slider-row">
+      <span class="edge">0</span>
+      <input type="range" min="0" max="13" value="7" step="0.5" id="r-sh" oninput="updR(this,'r-sh-v',1)">
+      <span class="edge">13</span>
+      <span class="sval" id="r-sh-v">7.0</span>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>Calidad del sue&#xF1;o</label>
+      <select id="r-sq"><option value="5">Excelente</option><option value="4">Buena</option><option value="3" selected>Regular</option><option value="2">Mala</option><option value="1">Muy mala</option></select>
+    </div>
+    <div class="fld"><label>Despertares nocturnos</label><input type="number" id="r-sd" min="0" max="20" value="0" inputmode="numeric"></div>
+  </div>
+  <div class="fld"><label>S&#xED;ntomas nocturnos</label>
+    <div class="sym-grid">
+      <div class="sb" onclick="tS(this)">Bruxismo nocturno</div>
+      <div class="sb" onclick="tS(this)">Sudoraci&#xF3;n nocturna</div>
+      <div class="sb" onclick="tS(this)">C&#xF3;licos nocturnos</div>
+      <div class="sb" onclick="tS(this)">Piernas inquietas</div>
+      <div class="sb" onclick="tS(this)">Pesadillas</div>
+    </div>
+  </div>
+
+  <div class="sec">&#127939; Actividad f&#xED;sica</div>
+  <div class="g2">
+    <div class="fld"><label>Pasos del d&#xED;a</label><input type="number" id="r-pasos" placeholder="0" min="0" inputmode="numeric"></div>
+    <div class="fld"><label>Min. de ejercicio</label><input type="number" id="r-emin" placeholder="0" min="0" inputmode="numeric"></div>
+  </div>
+  <div class="fld"><label>Tipo de ejercicio</label><input type="text" id="r-etipo" placeholder="caminata, yoga, nataci&#xF3;n..."></div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Nivel de energ&#xED;a general</div>
+    <div class="slider-row">
+      <span class="edge">Bajo</span>
+      <input type="range" min="1" max="5" value="3" step="1" id="r-en" oninput="updR(this,'r-en-v',0)">
+      <span class="edge">Alto</span>
+      <span class="sval" id="r-en-v">3</span>
+    </div>
+  </div>
+
+  <div class="sec">&#127829; Alimentaci&#xF3;n</div>
+  <div class="fld"><label>Desayuno</label><textarea id="r-des" placeholder="Qu&#xE9; y cu&#xE1;nto comiste..."></textarea></div>
+  <div class="fld"><label>Comida</label><textarea id="r-com" placeholder="Qu&#xE9; y cu&#xE1;nto comiste..."></textarea></div>
+  <div class="fld"><label>Cena</label><textarea id="r-cen" placeholder="Qu&#xE9; y cu&#xE1;nto comiste..."></textarea></div>
+  <div class="fld"><label>Snacks / antojos</label><textarea id="r-snk" placeholder="Colaciones, antojos especiales..."></textarea></div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Agua consumida (litros)</div>
+    <div class="slider-row">
+      <span class="edge">0</span>
+      <input type="range" min="0" max="5" value="2" step="0.25" id="r-agua" oninput="updR(this,'r-agua-v',2)">
+      <span class="edge">5L</span>
+      <span class="sval" id="r-agua-v">2.00</span>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>Cafe&#xED;na</label>
+      <select id="r-caf"><option value="0">Nada</option><option value="1">1 taza</option><option value="2">2&#x2013;3 tazas</option><option value="3">4 o m&#xE1;s</option></select>
+    </div>
+    <div class="fld"><label>Alcohol</label>
+      <select id="r-alc"><option value="0">Nada</option><option value="1">1 copa</option><option value="2">2&#x2013;3 copas</option><option value="3">4+</option></select>
+    </div>
+  </div>
+
+  <div class="sec">&#128138; Medicaci&#xF3;n tomada hoy</div>
+  <div id="r-meds-hoy" class="info-box" style="font-size:.35rem;">Carga tu lista de medicamentos en la pesta&#xF1;a Medicaci&#xF3;n para que aparezcan aqu&#xED;.</div>
+
+  <div class="sec">&#128203; Signos vitales</div>
+  <div class="g2">
+    <div class="fld"><label>Presi&#xF3;n sist&#xF3;lica</label><input type="number" id="r-ps" placeholder="120" inputmode="numeric"><div class="hint">Normal: 90&#x2013;120</div></div>
+    <div class="fld"><label>Presi&#xF3;n diast&#xF3;lica</label><input type="number" id="r-pd" placeholder="80" inputmode="numeric"><div class="hint">Normal: 60&#x2013;80</div></div>
+    <div class="fld"><label>Temperatura &#xB0;C</label><input type="number" id="r-temp" placeholder="36.6" step="0.1" inputmode="decimal"><div class="hint">Normal: 36&#x2013;37.5</div></div>
+    <div class="fld"><label>Frec. card&#xED;aca bpm</label><input type="number" id="r-fc" placeholder="70" inputmode="numeric"><div class="hint">Normal: 60&#x2013;100</div></div>
+  </div>
+
+  <div class="sec">&#128203; Notas del d&#xED;a</div>
+  <div class="fld"><label>Observaciones libres</label><textarea id="r-notas" placeholder="Eventos especiales, exposiciones, clima, c&#xF3;mo te sentiste en general..."></textarea></div>
+
+  <button class="btn btn-blue" onclick="guardar()" style="margin-top:.2rem;">&#128190; Guardar registro del d&#xED;a</button>
+  <button class="btn" onclick="limpiar()">&#10005; Limpiar formulario</button>
+</div>
+
+<!-- MEDICACION -->
+<div id="panel-med" class="panel">
+  <div id="toast-m" class="toast-bar"></div>
+  <div class="info-box">Agrega tus medicamentos, suplementos y remedios actuales.</div>
+  <div class="sec">Mis medicamentos</div>
+  <div id="med-list"></div>
+  <button class="btn" onclick="addMed()">+ Agregar medicamento</button>
+  <button class="btn btn-blue" onclick="saveMeds()">&#128190; Guardar lista</button>
+  <div class="sec" style="margin-top:.55rem;">Toma de hoy</div>
+  <div id="med-toma"></div>
+  <div class="fld" style="margin-top:.32rem;"><label>Efectos adversos de hoy</label><textarea id="med-ef" placeholder="N&#xE1;usea, mareo, sarpullido, otro..."></textarea></div>
+  <button class="btn btn-blue" onclick="guardarToma()">&#10003; Registrar toma de hoy</button>
+</div>
+
+<!-- LABORATORIO -->
+<div id="panel-lab" class="panel">
+  <div id="toast-l" class="toast-bar"></div>
+  <div class="info-box">Carga resultados de an&#xE1;lisis cl&#xED;nicos y estudios ginecol&#xF3;gicos.</div>
+
+  <div class="sec">Glucosa y metabolismo</div>
+  <div id="lab-glu"></div>
+  <button class="btn" onclick="addLabRow('glu')">+ Agregar glucosa</button>
+
+  <div class="sec" style="margin-top:.5rem;">Presi&#xF3;n arterial</div>
+  <div id="lab-bp"></div>
+  <button class="btn" onclick="addLabRow('bp')">+ Agregar presi&#xF3;n</button>
+
+  <div class="sec" style="margin-top:.5rem;">Hormonas</div>
+  <div class="info-box" style="font-size:.32rem;">FSH, LH, Estradiol, Progesterona, Testosterona, TSH, T3, T4, Prolactina, AMH&#x2026;</div>
+  <div id="lab-horm"></div>
+  <button class="btn" onclick="addLabRow('horm')">+ Agregar resultado hormonal</button>
+
+  <div class="sec" style="margin-top:.5rem;">Otros an&#xE1;lisis</div>
+  <div id="lab-gen"></div>
+  <button class="btn" onclick="addLabRow('gen')">+ Agregar otro resultado</button>
+
+  <button class="btn btn-blue" onclick="guardarLab()" style="margin-top:.42rem;">&#128190; Guardar an&#xE1;lisis</button>
+
+  <div class="sec" style="margin-top:.6rem;">Tendencia glucosa</div>
+  <div class="chart-w"><canvas id="c-glu"></canvas></div>
+  <div class="sec">Tendencia presi&#xF3;n arterial</div>
+  <div class="chart-w"><canvas id="c-bp"></canvas></div>
+</div>
+
+<!-- HISTORIAL -->
+<div id="panel-hist" class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem;">
+    <span class="sec" style="margin:0;">&#xDA;ltimos registros</span>
+    <button class="btn" onclick="loadHist()" style="width:auto;padding:.25rem .4rem;margin:0;font-size:.35rem;">&#8635; Actualizar</button>
+  </div>
+  <div id="hist-list"></div>
+  <div class="sec" style="margin-top:.5rem;">Tendencia dolor general</div>
+  <div class="chart-w"><canvas id="c-dolor"></canvas></div>
+  <div class="sec">Tendencia c&#xF3;licos</div>
+  <div class="chart-w"><canvas id="c-colico"></canvas></div>
+  <div class="sec">Sue&#xF1;o y energ&#xED;a</div>
+  <div class="chart-w"><canvas id="c-sueno"></canvas></div>
+</div>
+
+<!-- CORRELACION -->
+<div id="panel-corr" class="panel">
+  <div id="corr-alert"></div>
+  <div class="sec">Resumen estad&#xED;stico</div>
+  <div class="g2" id="corr-stats" style="margin-bottom:.45rem;gap:.28rem;"></div>
+  <div class="sec">Correlaci&#xF3;n variables &#x2192; dolor</div>
+  <p style="font-size:.35rem;color:#777;margin-bottom:.32rem;line-height:1.5;">Qu&#xE9; tanto influye cada variable en tus d&#xED;as de dolor. Se necesitan al menos 3 registros.</p>
+  <div id="corr-tbl"></div>
+  <div class="sec" style="margin-top:.5rem;">S&#xED;ntomas m&#xE1;s frecuentes en d&#xED;as de dolor &#x2265; 6</div>
+  <div id="corr-sym" class="sym-grid" style="margin-bottom:.45rem;pointer-events:none;"></div>
+  <div class="sec">Relaci&#xF3;n con ciclo menstrual</div>
+  <div id="corr-ciclo" style="font-size:.35rem;color:#777;margin-bottom:.45rem;"></div>
+</div>
+
+<!-- RESPALDO -->
+<div id="panel-backup" class="panel">
+  <div id="backup-msg" class="toast-bar"></div>
+  <div class="sec">Estado de datos</div>
+  <div class="g2" style="gap:.28rem;margin-bottom:.5rem;">
+    <div class="mc"><div class="lbl">Registros</div><div class="val" id="stat-reg">0</div></div>
+    <div class="mc"><div class="lbl">D&#xED;as &#xFA;nicos</div><div class="val" id="stat-dias">0</div></div>
+    <div class="mc"><div class="lbl">Ciclos</div><div class="val" id="stat-ciclos">0</div></div>
+    <div class="mc"><div class="lbl">Lab</div><div class="val" id="stat-lab">0</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Descargar respaldo</div>
+    <div class="card-desc">Guarda todos tus datos. Mu&#xE9;velo a Drive, WhatsApp o correo.</div>
+    <button class="btn btn-blue" onclick="exportBackup()">&#8659; Descargar respaldo completo .json</button>
+    <button class="btn btn-green" onclick="exportCSV()">&#8659; Descargar registros .csv (Excel)</button>
+    <button class="btn" onclick="copyMedico()">&#128203; Copiar resumen para el m&#xE9;dico</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Restaurar desde respaldo</div>
+    <div class="card-desc">Carga el archivo .json de un respaldo anterior.</div>
+    <div class="restore-zone" onclick="document.getElementById('file-restore').click()">
+      <div style="font-size:.65rem;margin-bottom:.15rem;">&#8679;</div>
+      Toca aqu&#xED; para seleccionar tu archivo de respaldo
+    </div>
+    <input type="file" id="file-restore" accept=".json" style="display:none;" onchange="restoreBackup(this)">
+    <div id="restore-msg" style="font-size:.35rem;margin-top:.2rem;"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:#A32D2D;">&#9888; Zona de riesgo</div>
+    <div class="card-desc">Descarga tu respaldo antes. Esta acci&#xF3;n borra todo y no se puede deshacer.</div>
+    <button class="btn btn-red" onclick="if(confirm('&#xBF;Borrar TODOS los datos? No se puede deshacer.')){['sf_reg','sf_lab','sf_meds','sf_tomas','sf_ciclos','sf_perfil'].forEach(k=>localStorage.removeItem(k));refreshSync();}">
+      &#128465; Borrar todos los datos
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const CK={reg:'sf_reg',lab:'sf_lab',meds:'sf_meds',tomas:'sf_tomas',ciclos:'sf_ciclos',perfil:'sf_perfil'};
+const gR=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}};
+const gO=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+const sR=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let CH={};
+
+function updBg(el,color){const p=((el.value-el.min)/(el.max-el.min)*100).toFixed(1);el.style.background=`linear-gradient(to right,${color||'#185FA5'} ${p}%,#e0c0cc ${p}%)`;}
+function updR(el,id,d){updBg(el,'#185FA5');document.getElementById(id).textContent=parseFloat(el.value).toFixed(d);}
+const pCols=['#3B6D11','#3B6D11','#639922','#BA7517','#BA7517','#BA7517','#BA7517','#A32D2D','#A32D2D','#791F1F','#791F1F'];
+function updD(el){updBg(el,'#185FA5');const v=parseInt(el.value);const out=document.getElementById('r-dolor-v');out.textContent=v;out.style.color=pCols[v];}
+function updD2(el,outId,color){updBg(el,color);const v=parseInt(el.value);const out=document.getElementById(outId);out.textContent=v;out.style.color=pCols[v];}
+function tS(el){el.classList.toggle('on');}
+function getSym(gridId){return Array.from(document.querySelectorAll((gridId?'#'+gridId:'.sym-grid')+' .sb.on')).map(e=>e.textContent);}
+function getSymAll(){
+  return{
+    dolorLoc:Array.from(document.querySelectorAll('#dolor-loc-grid .sb.on')).map(e=>e.textContent),
+    pms:Array.from(document.querySelectorAll('#sym-pms .sb.on')).map(e=>e.textContent),
+    brux:Array.from(document.querySelectorAll('#panel-reg .sym-grid:nth-of-type(3) .sb.on')).map(e=>e.textContent),
+    emocional:Array.from(document.querySelectorAll('#panel-reg .sym-grid:nth-of-type(4) .sb.on')).map(e=>e.textContent),
+    muscular:Array.from(document.querySelectorAll('#panel-reg .sym-grid:nth-of-type(5) .sb.on')).map(e=>e.textContent),
+    nocturno:Array.from(document.querySelectorAll('#panel-reg .sym-grid:nth-of-type(6) .sb.on')).map(e=>e.textContent),
+  };
+}
+
+function T(t){
+  const tabs=['perfil','ciclo','reg','med','lab','hist','corr','backup'];
+  document.querySelectorAll('.ntab').forEach((el,i)=>el.classList.toggle('on',tabs[i]===t));
+  document.querySelectorAll('.panel').forEach(el=>el.classList.remove('on'));
+  document.getElementById('panel-'+t).classList.add('on');
+  if(t==='hist')loadHist();if(t==='corr')loadCorr();if(t==='backup')refreshSync();if(t==='med')loadMedPanel();if(t==='lab')renderLabCharts();if(t==='ciclo')loadCicloPanel();if(t==='reg')loadRegMeds();if(t==='perfil')loadPerfil();
+}
+
+function showToast(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3000);}
+function toggleMensFields(){const v=document.getElementById('r-mens').value;document.getElementById('mens-fields').style.display=v!=='no'?'block':'none';}
+
+// PERFIL
+function guardarPerfil(){
+  const conds=Array.from(document.querySelectorAll('#cond-grid .sb.on')).map(e=>e.textContent);
+  const p={nombre:document.getElementById('p-nombre').value,fnac:document.getElementById('p-fnac').value,sexo:document.getElementById('p-sexo').value,genero:document.getElementById('p-genero').value,peso:document.getElementById('p-peso').value,estatura:document.getElementById('p-estatura').value,sangre:document.getElementById('p-sangre').value,repro:document.getElementById('p-repro').value,anticon:document.getElementById('p-anticon').value,cicloDur:parseInt(document.getElementById('p-ciclo-dur').value)||28,mensDur:parseInt(document.getElementById('p-mens-dur').value)||5,condiciones:conds,otraCond:document.getElementById('p-otra-cond').value,medico:document.getElementById('p-medico').value,tel:document.getElementById('p-tel').value,notasMed:document.getElementById('p-notas-med').value};
+  sR(CK.perfil,p);loadPerfil();showToast('toast-p','\u2713 Perfil guardado');
+}
+function loadPerfil(){
+  const p=gO(CK.perfil);if(!p)return;
+  document.getElementById('p-nombre').value=p.nombre||'';
+  document.getElementById('p-fnac').value=p.fnac||'';
+  document.getElementById('p-sexo').value=p.sexo||'femenino';
+  document.getElementById('p-genero').value=p.genero||'mujer';
+  document.getElementById('p-peso').value=p.peso||'';
+  document.getElementById('p-estatura').value=p.estatura||'';
+  document.getElementById('p-sangre').value=p.sangre||'';
+  document.getElementById('p-repro').value=p.repro||'regular';
+  document.getElementById('p-anticon').value=p.anticon||'ninguno';
+  document.getElementById('p-ciclo-dur').value=p.cicloDur||28;
+  document.getElementById('p-mens-dur').value=p.mensDur||5;
+  document.getElementById('p-otra-cond').value=p.otraCond||'';
+  document.getElementById('p-medico').value=p.medico||'';
+  document.getElementById('p-tel').value=p.tel||'';
+  document.getElementById('p-notas-med').value=p.notasMed||'';
+  if(p.condiciones)p.condiciones.forEach(c=>{document.querySelectorAll('#cond-grid .sb').forEach(el=>{if(el.textContent.trim()===c.trim())el.classList.add('on');});});
+  // Update display
+  const edad=p.fnac?Math.floor((new Date()-new Date(p.fnac))/(365.25*24*3600*1000)):null;
+  document.getElementById('perfil-nombre-display').textContent=p.nombre||'Mi perfil';
+  document.getElementById('perfil-sub-display').textContent=[edad?edad+' a\xF1os':null,p.sangre?'Tipo '+p.sangre:null,p.peso?p.peso+'kg':null].filter(Boolean).join(' \xB7 ')||'Completa tu informaci\xF3;n';
+}
+
+// CICLO
+function calcFase(inicio,cicloDur,mensDur){
+  const hoy=new Date();const ini=new Date(inicio);const diff=Math.floor((hoy-ini)/(24*3600*1000));const dia=(diff%cicloDur)+1;
+  if(dia<=mensDur)return{fase:'Menstruaci\xF3;n',dia,color:'#185FA5',badge:'phase-mens',icon:'\u{1F338}'};
+  if(dia<=cicloDur*.35)return{fase:'Fase folicular',dia,color:'#2E7D32',badge:'phase-fol',icon:'\u{1F331}'};
+  if(dia<=cicloDur*.5)return{fase:'Ovulaci\xF3;n',dia,color:'#1565C0',badge:'phase-ov',icon:'\u{1F4AB}'};
+  return{fase:'Fase l\xFAtea',dia,color:'#795548',badge:'phase-lut',icon:'\u{1F319}'};
+}
+function loadCicloPanel(){
+  const ciclos=gR(CK.ciclos);const p=gO(CK.perfil);const cicloDur=p?.cicloDur||28;const mensDur=p?.mensDur||5;
+  const est=document.getElementById('ciclo-estado');
+  if(!ciclos.length){est.innerHTML='<div class="card-desc" style="margin:0;text-align:center;padding:.2rem 0;">Registra tu primera menstruaci\xF3n abajo.</div>';return;}
+  const ultimo=ciclos[ciclos.length-1];const f=calcFase(ultimo.inicio,cicloDur,mensDur);
+  est.innerHTML=`<div style="text-align:center;">
+    <span class="phase-badge ${f.badge}">${f.icon} ${f.fase} \u2014 D\xEDa ${f.dia} de ${cicloDur}</span>
+    <div class="cycle-bar" style="margin:.25rem 0;">
+      <div class="cycle-seg" style="width:${mensDur/cicloDur*100}%;background:#185FA5;">M</div>
+      <div class="cycle-seg" style="width:${(cicloDur*.35-mensDur)/cicloDur*100}%;background:#2E7D32;">F</div>
+      <div class="cycle-seg" style="width:${(cicloDur*.5-cicloDur*.35)/cicloDur*100}%;background:#1565C0;">O</div>
+      <div class="cycle-seg" style="width:${(cicloDur-cicloDur*.5)/cicloDur*100}%;background:#795548;">L</div>
+    </div>
+    <div style="font-size:.3rem;color:#888;display:flex;justify-content:space-between;padding:0 .1rem;"><span>&#x2665; Menstr.</span><span>&#x1F331; Folicular</span><span>&#x1F4AB; Ovulaci\xF3;n</span><span>&#x1F319; L\xFAtea</span></div>
+    <div style="margin-top:.25rem;font-size:.35rem;color:#555;">&#xDA;ltima menstruaci\xF3;n: <strong>${ultimo.inicio}</strong>${ultimo.fin?' al '+ultimo.fin:' (en curso)'}</div>
+  </div>`;
+  const hist=document.getElementById('ciclo-hist');
+  hist.innerHTML=ciclos.slice().reverse().slice(0,6).map(c=>`<div class="hr-card">
+    <div class="hr-date">${c.inicio}${c.fin?' al '+c.fin:' (en curso)'}</div>
+    <div style="font-size:.35rem;color:#555;">Flujo: ${['','M\xEDnimo','Ligero','Moderado','Abundante','Muy abundante'][c.flujo]||'-'} \xB7 ${c.color||'-'} \xB7 ${c.coag||'-'}</div>
+  </div>`).join('');
+}
+function guardarCiclo(){
+  const ini=document.getElementById('c-inicio').value;if(!ini){alert('Selecciona la fecha de inicio.');return;}
+  const c={id:Date.now(),inicio:ini,fin:document.getElementById('c-fin').value||null,flujo:parseInt(document.getElementById('c-flujo').value),color:document.getElementById('c-color').value,coag:document.getElementById('c-coag').value,notas:document.getElementById('c-notas').value};
+  const ciclos=gR(CK.ciclos);ciclos.push(c);sR(CK.ciclos,ciclos);
+  document.getElementById('c-inicio').value='';document.getElementById('c-fin').value='';
+  document.getElementById('c-notas').value='';
+  loadCicloPanel();showToast('toast-c','\u2713 Menstruaci\xF3;n registrada');
+}
+
+// REGISTRO
+function loadRegMeds(){
+  const meds=gR(CK.meds);const el=document.getElementById('r-meds-hoy');
+  if(!meds.length){el.className='info-box';el.style.fontSize='.32rem';el.innerHTML='Carga tu lista en la pesta\xF1;a Medicaci\xF3n.';return;}
+  el.className='';el.innerHTML=meds.map((m,i)=>`<div style="display:flex;align-items:center;gap:.28rem;padding:.28rem 0;border-bottom:1px solid #d0dff0;">
+    <input type="checkbox" id="rm-${i}" style="width:.55rem;height:.55rem;cursor:pointer;flex-shrink:0;">
+    <label for="rm-${i}" style="font-size:.38rem;flex:1;">${m.nombre} <span style="color:#185FA5;font-size:.32rem;">${m.dosis}${m.unidad} \u2014 ${m.frecuencia}</span></label>
+  </div>`).join('');
+}
+function getMedsHoy(){const meds=gR(CK.meds);return meds.map((m,i)=>({med:m.nombre,tomado:document.getElementById('rm-'+i)?.checked||false})).filter(m=>m.tomado).map(m=>m.med);}
+
+function guardar(){
+  const f=document.getElementById('r-fecha').value;if(!f){alert('Selecciona la fecha.');return;}
+  const syms=getSymAll();
+  const p=gO(CK.perfil);const ciclos=gR(CK.ciclos);
+  let diaciclo=null;
+  if(ciclos.length&&p?.cicloDur){const ult=ciclos[ciclos.length-1];const diff=Math.floor((new Date(f)-new Date(ult.inicio))/(24*3600*1000));diaciclo=(diff%p.cicloDur)+1;}
+  const r={id:Date.now(),fecha:f,hora:document.getElementById('r-hora').value,
+    dolor:parseInt(document.getElementById('r-dolor').value),
+    colico:parseInt(document.getElementById('r-colico').value),
+    tipoColico:document.getElementById('r-tipo-colico').value,
+    brux:parseInt(document.getElementById('r-brux').value),
+    muscular:parseInt(document.getElementById('r-musc').value),
+    mens:document.getElementById('r-mens').value,
+    flujoHoy:document.getElementById('r-mens').value!=='no'?parseInt(document.getElementById('r-flujo').value):0,
+    diaCiclo:parseInt(document.getElementById('r-dia-ciclo').value)||diaciclo,
+    dolorLoc:syms.dolorLoc,sintomasPMS:syms.pms,sintomasBrux:syms.brux,
+    sintomasEmoc:syms.emocional,sintomasMusc:syms.muscular,sintomasNoc:syms.nocturno,
+    sex:document.getElementById('r-sex').value,
+    est:parseInt(document.getElementById('r-est').value),
+    animo:parseInt(document.getElementById('r-animo').value),
+    suenoH:parseFloat(document.getElementById('r-sh').value),
+    suenoQ:parseInt(document.getElementById('r-sq').value),
+    suenoD:parseInt(document.getElementById('r-sd').value)||0,
+    pasos:parseInt(document.getElementById('r-pasos').value)||0,
+    emin:parseInt(document.getElementById('r-emin').value)||0,
+    etipo:document.getElementById('r-etipo').value,
+    energia:parseInt(document.getElementById('r-en').value),
+    des:document.getElementById('r-des').value,com:document.getElementById('r-com').value,
+    cen:document.getElementById('r-cen').value,snk:document.getElementById('r-snk').value,
+    agua:parseFloat(document.getElementById('r-agua').value),
+    caf:parseInt(document.getElementById('r-caf').value),
+    alc:parseInt(document.getElementById('r-alc').value),
+    ps:parseInt(document.getElementById('r-ps').value)||null,
+    pd:parseInt(document.getElementById('r-pd').value)||null,
+    fc:parseInt(document.getElementById('r-fc').value)||null,
+    temp:parseFloat(document.getElementById('r-temp').value)||null,
+    notas:document.getElementById('r-notas').value,
+    medsHoy:getMedsHoy()};
+  const regs=gR(CK.reg);regs.push(r);sR(CK.reg,regs);
+  showToast('toast-r','\u2713 Registro guardado correctamente');
+}
+
+function limpiar(){
+  ['r-sex','r-pasos','r-emin','r-etipo','r-des','r-com','r-cen','r-snk','r-notas','r-ps','r-pd','r-fc','r-temp','r-dia-ciclo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  [['r-dolor',0,'#185FA5'],['r-colico',0,'#185FA5'],['r-brux',0,'#7B1FA2'],['r-musc',0,'#1565C0'],['r-sh',7,'#185FA5'],['r-en',3,'#185FA5'],['r-est',2,'#185FA5'],['r-animo',3,'#185FA5'],['r-agua',2,'#185FA5'],['r-flujo',3,'#185FA5']].forEach(([id,val,col])=>{const el=document.getElementById(id);if(el){el.value=val;updBg(el,col);}});
+  document.getElementById('r-dolor-v').textContent='0';document.getElementById('r-dolor-v').style.color='#3B6D11';
+  document.getElementById('r-colico-v').textContent='0';document.getElementById('r-colico-v').style.color='#3B6D11';
+  document.getElementById('r-brux-v').textContent='0';document.getElementById('r-brux-v').style.color='#3B6D11';
+  document.getElementById('r-musc-v').textContent='0';document.getElementById('r-musc-v').style.color='#3B6D11';
+  document.getElementById('r-sh-v').textContent='7.0';document.getElementById('r-en-v').textContent='3';
+  document.getElementById('r-est-v').textContent='2';document.getElementById('r-animo-v').textContent='3';
+  document.getElementById('r-agua-v').textContent='2.00';
+  document.querySelectorAll('#panel-reg .sb.on').forEach(e=>e.classList.remove('on'));
+  document.getElementById('r-mens').value='no';document.getElementById('mens-fields').style.display='none';
+}
+
+function addMed(med){
+  const d=document.getElementById('med-list');const m=med||{nombre:'',tipo:'',dosis:'',unidad:'mg',frecuencia:'1 vez al d\xEDa'};
+  const div=document.createElement('div');div.className='med-card';
+  div.innerHTML=`<div class="fld"><label>Nombre</label><input type="text" class="m-n" value="${m.nombre}" placeholder="Nombre gen\xE9rico o comercial"></div>
+    <div class="g2">
+      <div class="fld"><label>Tipo</label><select class="m-t"><option>Analg\xE9sico</option><option>Antiinflamatorio</option><option>Anticonceptivo</option><option>Hormona</option><option>Suplemento</option><option>Vitamina (hierro, D, B12...)</option><option>Antidepresivo / Ansiol\xEDtico</option><option>Antibi\xF3tico</option><option>Protecci\xF3;n g\xE1strica</option><option>Otro</option></select></div>
+      <div class="fld"><label>Dosis</label><div style="display:flex;gap:.15rem;"><input type="text" class="m-d" value="${m.dosis}" placeholder="500" style="flex:1;"><select class="m-u" style="width:1.7rem;flex:none;"><option>mg</option><option>g</option><option>ml</option><option>UI</option><option>mcg</option></select></div></div>
+    </div>
+    <div class="fld"><label>Frecuencia</label><select class="m-f"><option>1 vez al d\xEDa</option><option>2 veces al d\xEDa</option><option>3 veces al d\xEDa</option><option>Cada 8h</option><option>Cada 12h</option><option>Al dormir</option><option>Seg\xFAn necesidad</option><option>Cicl\xEDco (solo d\xEDas menstruaci\xF3;n)</option></select></div>
+    <button class="del-btn" onclick="this.closest('.med-card').remove()">&#128465; Eliminar</button>`;
+  div.querySelector('.m-t').value=m.tipo||'Analg\xE9sico';
+  div.querySelector('.m-u').value=m.unidad||'mg';
+  div.querySelector('.m-f').value=m.frecuencia||'1 vez al d\xEDa';
+  d.appendChild(div);
+}
+function saveMeds(){
+  const meds=Array.from(document.querySelectorAll('#med-list .med-card')).map(r=>({nombre:r.querySelector('.m-n').value,tipo:r.querySelector('.m-t').value,dosis:r.querySelector('.m-d').value,unidad:r.querySelector('.m-u').value,frecuencia:r.querySelector('.m-f').value})).filter(m=>m.nombre);
+  sR(CK.meds,meds);loadMedPanel();showToast('toast-m','\u2713 Lista guardada');
+}
+function loadMedPanel(){
+  const meds=gR(CK.meds);document.getElementById('med-list').innerHTML='';meds.forEach(m=>addMed(m));
+  const toma=document.getElementById('med-toma');
+  if(!meds.length){toma.innerHTML='<p style="font-size:.38rem;color:#777;">Primero agrega medicamentos arriba.</p>';return;}
+  toma.innerHTML=meds.map((m,i)=>`<div style="display:flex;align-items:center;gap:.28rem;padding:.3rem 0;border-bottom:1.5px solid #d0dff0;">
+    <input type="checkbox" id="tk-${i}" style="width:.55rem;height:.55rem;cursor:pointer;flex-shrink:0;">
+    <label for="tk-${i}" style="font-size:.38rem;flex:1;line-height:1.4;">${m.nombre}<br><span style="font-size:.3rem;color:#185FA5;">${m.dosis}${m.unidad} \u2014 ${m.frecuencia}</span></label>
+    <select id="th-${i}" style="font-size:.35rem;padding:.2rem .28rem;border:1.5px solid #e0c0cc;border-radius:.25rem;background:#fff;flex-shrink:0;">
+      <option value="">Hora</option><option>06:00</option><option>08:00</option><option>12:00</option><option>14:00</option><option>18:00</option><option>20:00</option><option>22:00</option>
+    </select>
+  </div>`).join('');
+}
+function guardarToma(){
+  const meds=gR(CK.meds);const hoy=new Date().toISOString().slice(0,10);
+  const tomados=meds.map((m,i)=>({med:m.nombre,tomado:document.getElementById('tk-'+i)?.checked||false,hora:document.getElementById('th-'+i)?.value||''}));
+  const tomas=gR(CK.tomas);tomas.push({fecha:hoy,id:Date.now(),tomados,efectos:document.getElementById('med-ef').value});
+  sR(CK.tomas,tomas);showToast('toast-m','\u2713 Toma registrada');
+}
+
+function addLabRow(type){
+  const c=document.getElementById('lab-'+type);const div=document.createElement('div');div.className='med-card';
+  const td=new Date().toISOString().slice(0,10);
+  if(type==='glu'){
+    div.innerHTML=`<div class="fld"><label>Fecha</label><input type="date" class="l-f" value="${td}"></div>
+      <div class="g2"><div class="fld"><label>Glucosa (mg/dL)</label><input type="number" class="l-v1" placeholder="95" inputmode="numeric"></div>
+      <div class="fld"><label>Contexto</label><select class="l-v2"><option>Ayunas</option><option>Postprandial 2h</option><option>Aleatorio</option></select></div></div>
+      <div class="fld"><label>Notas</label><input type="text" class="l-n" placeholder="..."></div>
+      <button class="del-btn" onclick="this.closest('.med-card').remove()">&#128465; Eliminar</button>`;
+  } else if(type==='bp'){
+    div.innerHTML=`<div class="fld"><label>Fecha</label><input type="date" class="l-f" value="${td}"></div>
+      <div class="g2"><div class="fld"><label>Sist\xF3;lica</label><input type="number" class="l-v1" placeholder="120" inputmode="numeric"></div>
+      <div class="fld"><label>Diast\xF3lica</label><input type="number" class="l-v2" placeholder="80" inputmode="numeric"></div></div>
+      <div class="fld"><label>Notas</label><input type="text" class="l-n" placeholder="..."></div>
+      <button class="del-btn" onclick="this.closest('.med-card').remove()">&#128465; Eliminar</button>`;
+  } else if(type==='horm'){
+    div.innerHTML=`<div class="fld"><label>Fecha</label><input type="date" class="l-f" value="${td}"></div>
+      <div class="fld"><label>Hormona</label><select class="l-v1"><option>FSH</option><option>LH</option><option>Estradiol (E2)</option><option>Progesterona</option><option>Testosterona total</option><option>Testosterona libre</option><option>TSH</option><option>T3 libre</option><option>T4 libre</option><option>Prolactina</option><option>AMH (reserva ov\xE1rica)</option><option>DHEA-S</option><option>Cortisol</option><option>Insulina</option><option>Otra hormona</option></select></div>
+      <div class="g2"><div class="fld"><label>Valor</label><input type="text" class="l-v2" placeholder="ej. 6.5"></div>
+      <div class="fld"><label>Unidad</label><input type="text" class="l-v3" placeholder="mUI/mL, pg/mL..."></div></div>
+      <div class="g2"><div class="fld"><label>Ref. normal</label><input type="text" class="l-v4" placeholder="2&#x2013;10"></div>
+      <div class="fld"><label>D\xEDa del ciclo</label><input type="number" class="l-v5" placeholder="3" inputmode="numeric"></div></div>
+      <div class="fld"><label>Estado</label><select class="l-v6"><option>Normal</option><option>Alto</option><option>Bajo</option><option>Cr\xEDtico</option></select></div>
+      <div class="fld"><label>Notas</label><input type="text" class="l-n" placeholder="Contexto del estudio..."></div>
+      <button class="del-btn" onclick="this.closest('.med-card').remove()">&#128465; Eliminar</button>`;
+  } else {
+    div.innerHTML=`<div class="fld"><label>Fecha</label><input type="date" class="l-f" value="${td}"></div>
+      <div class="fld"><label>Nombre del an\xE1lisis</label><input type="text" class="l-v1" placeholder="Hemoglobina, ferritina, vitamina D..."></div>
+      <div class="g2"><div class="fld"><label>Valor</label><input type="text" class="l-v2" placeholder="12.5"></div>
+      <div class="fld"><label>Unidad</label><input type="text" class="l-v3" placeholder="g/dL"></div></div>
+      <div class="g2"><div class="fld"><label>Ref. normal</label><input type="text" class="l-v4" placeholder="12&#x2013;17"></div>
+      <div class="fld"><label>Estado</label><select class="l-v5"><option>Normal</option><option>Alto</option><option>Bajo</option><option>Cr\xEDtico</option></select></div></div>
+      <div class="fld"><label>Notas</label><input type="text" class="l-n" placeholder="..."></div>
+      <button class="del-btn" onclick="this.closest('.med-card').remove()">&#128465; Eliminar</button>`;
+  }
+  c.appendChild(div);
+}
+function guardarLab(){
+  const labs=gR(CK.lab);
+  ['glu','bp','horm','gen'].forEach(type=>{
+    document.querySelectorAll('#lab-'+type+' .med-card').forEach(row=>{
+      const f=row.querySelector('.l-f')?.value;if(!f)return;
+      const e={id:Date.now()+Math.random(),type,fecha:f,notas:row.querySelector('.l-n')?.value||''};
+      row.querySelectorAll('[class^="l-v"]').forEach((el,i)=>{e['v'+(i+1)]=el.value;});labs.push(e);
+    });
+  });
+  sR(CK.lab,labs);['glu','bp','horm','gen'].forEach(t=>{document.getElementById('lab-'+t).innerHTML='';});
+  showToast('toast-l','\u2713 An\xE1lisis guardados');renderLabCharts();
+}
+
+function dC(id){if(CH[id]){CH[id].destroy();delete CH[id];}}
+function mkO(dk,extra){const gc=dk?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)',tc=dk?'#bbb':'#666';return Object.assign({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:9}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:9}},grid:{color:gc}}}},extra||{});}
+function renderLabCharts(){
+  const labs=gR(CK.lab);const dk=matchMedia('(prefers-color-scheme:dark)').matches;
+  dC('c-glu');const glus=labs.filter(l=>l.type==='glu').sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(glus.length>1){const o=mkO(dk);o.scales.y.suggestedMin=60;o.scales.y.suggestedMax=200;CH['c-glu']=new Chart(document.getElementById('c-glu'),{type:'line',data:{labels:glus.map(l=>l.fecha.slice(5)),datasets:[{data:glus.map(l=>parseFloat(l.v1)||0),borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:'#185FA5'}]},options:o});}
+  dC('c-bp');const bps=labs.filter(l=>l.type==='bp').sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(bps.length>1){const o=mkO(dk);o.scales.y.suggestedMin=50;o.scales.y.suggestedMax=180;CH['c-bp']=new Chart(document.getElementById('c-bp'),{type:'line',data:{labels:bps.map(l=>l.fecha.slice(5)),datasets:[{data:bps.map(l=>parseFloat(l.v1)||0),borderColor:'#185FA5',backgroundColor:'transparent',tension:0.3,pointRadius:4,pointBackgroundColor:'#185FA5'},{data:bps.map(l=>parseFloat(l.v2)||0),borderColor:'#7B1FA2',backgroundColor:'transparent',tension:0.3,pointRadius:4,pointBackgroundColor:'#7B1FA2',borderDash:[5,3]}]},options:o});}
+}
+
+function loadHist(){
+  const regs=gR(CK.reg).slice(-30).reverse();const list=document.getElementById('hist-list');
+  if(!regs.length){list.innerHTML='<div style="text-align:center;padding:1.5rem;font-size:.38rem;color:#888;">Sin registros a\xFAn.</div>';['c-dolor','c-colico','c-sueno'].forEach(dC);return;}
+  const pB=(v,c)=>{const rgb=[[140,210,160],[200,220,100],[240,170,50],[220,80,40],[180,30,30]];const ci=Math.min(Math.floor(v/2.5),4);const r=rgb[ci];return`<span class="pain-pill" style="background:rgba(${r[0]},${r[1]},${r[2]},0.3);color:rgb(${Math.round(r[0]*.4)},${Math.round(r[1]*.32)},${Math.round(r[2]*.2)});">${v}/10</span>`;};
+  list.innerHTML=regs.map(r=>`<div class="hr-card">
+    <div class="hr-date">${r.fecha}${r.mens&&r.mens!=='no'?' \u{1F338}':''}</div>
+    <div class="hr-row2"><div style="font-size:.35rem;color:#666;">${[...r.sintomasPMS||[],...r.sintomasEmoc||[]].slice(0,3).join(', ')||'Sin s\xEDntomas'}</div>${pB(r.dolor)}</div>
+    <div style="font-size:.3rem;color:#185FA5;margin-top:.08rem;">C\xF3lico: ${r.colico}/10 \xB7 Brux: ${r.brux}/10 \xB7 Sue\xF1o: ${r.suenoH}h</div>
+  </div>`).join('');
+  const src=gR(CK.reg).slice(-21);if(src.length<2){['c-dolor','c-colico','c-sueno'].forEach(dC);return;}
+  const dk=matchMedia('(prefers-color-scheme:dark)').matches;const lbl=src.map(r=>r.fecha.slice(5));
+  dC('c-dolor');const o1=mkO(dk);o1.scales.y.max=10;o1.scales.y.min=0;
+  CH['c-dolor']=new Chart(document.getElementById('c-dolor'),{type:'line',data:{labels:lbl,datasets:[{data:src.map(r=>r.dolor),borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.08)',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:'#185FA5'}]},options:o1});
+  dC('c-colico');const o2=mkO(dk);o2.scales.y.max=10;o2.scales.y.min=0;
+  CH['c-colico']=new Chart(document.getElementById('c-colico'),{type:'line',data:{labels:lbl,datasets:[{data:src.map(r=>r.colico||0),borderColor:'#7B1FA2',backgroundColor:'rgba(123,31,162,0.08)',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:'#7B1FA2'}]},options:o2});
+  dC('c-sueno');
+  CH['c-sueno']=new Chart(document.getElementById('c-sueno'),{type:'bar',data:{labels:lbl,datasets:[{data:src.map(r=>r.suenoH),backgroundColor:'#85B7EB',borderRadius:3},{data:src.map(r=>r.energia||0),backgroundColor:'#CE93D8',borderRadius:3}]},options:mkO(dk)});
+}
+
+function pearson(xs,ys){const n=xs.length;if(n<3)return null;const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let nm=0,dx2=0,dy2=0;for(let i=0;i<n;i++){const a=xs[i]-mx,b=ys[i]-my;nm+=a*b;dx2+=a*a;dy2+=b*b;}if(!dx2||!dy2)return null;return nm/Math.sqrt(dx2*dy2);}
+
+function loadCorr(){
+  const regs=gR(CK.reg);
+  const al=document.getElementById('corr-alert'),tw=document.getElementById('corr-tbl'),st=document.getElementById('corr-stats'),sy=document.getElementById('corr-sym'),cc=document.getElementById('corr-ciclo');
+  if(regs.length<3){tw.innerHTML='<p style="font-size:.38rem;color:#777;padding:.25rem 0;">Se necesitan al menos 3 registros.</p>';[st,al,sy,cc].forEach(el=>el.innerHTML='');return;}
+  const dolor=regs.map(r=>r.dolor);const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
+  const vars=[
+    {n:'Horas de sue\xF1o',v:regs.map(r=>r.suenoH)},
+    {n:'Calidad sue\xF1o',v:regs.map(r=>r.suenoQ||3)},
+    {n:'Nivel de estr\xE9s',v:regs.map(r=>r.est||2)},
+    {n:'Estado de \xE1nimo',v:regs.map(r=>r.animo||3)},
+    {n:'C\xF3licos',v:regs.map(r=>r.colico||0)},
+    {n:'Bruxismo',v:regs.map(r=>r.brux||0)},
+    {n:'Dolor muscular',v:regs.map(r=>r.muscular||0)},
+    {n:'D\xEDa del ciclo',v:regs.filter(r=>r.diaCiclo).map(r=>r.diaCiclo),dl:regs.filter(r=>r.diaCiclo).map(r=>r.dolor)},
+    {n:'Pasos',v:regs.map(r=>r.pasos||0)},
+    {n:'Ejercicio (min)',v:regs.map(r=>r.emin||0)},
+    {n:'Agua (L)',v:regs.map(r=>r.agua||2)},
+    {n:'Alcohol',v:regs.map(r=>r.alc||0)},
+    {n:'Cafe\xEDna',v:regs.map(r=>r.caf||0)},
+    {n:'Intensidad flujo menstrual',v:regs.map(r=>r.flujoHoy||0)},
+  ];
+  const res=vars.map(v=>{const ys=v.dl||dolor;const r=pearson(v.v,ys.slice(0,v.v.length));return{...v,r};}).filter(v=>v.r!==null).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r));
+  st.innerHTML=`<div class="mc"><div class="lbl">Dolor prom.</div><div class="val">${avg(dolor).toFixed(1)}/10</div></div>
+    <div class="mc"><div class="lbl">C\xF3lico prom.</div><div class="val">${avg(regs.map(r=>r.colico||0)).toFixed(1)}/10</div></div>
+    <div class="mc"><div class="lbl">Brux. prom.</div><div class="val">${avg(regs.map(r=>r.brux||0)).toFixed(1)}/10</div></div>
+    <div class="mc"><div class="lbl">Registros</div><div class="val">${regs.length}</div></div>`;
+  const top=res.find(r=>Math.abs(r.r)>.4);
+  al.innerHTML=top?`<div class="warn-box"><strong>Posible detonador:</strong> "${top.n}" (r=${top.r.toFixed(2)}). ${top.r>0?'Valores altos coinciden con m\xE1s dolor.':'Valores altos coinciden con menos dolor.'}</div>`:'';
+  tw.innerHTML=res.map(v=>{const a=Math.abs(v.r);const[bc,lb]=a>.5?['badge-hi','Alta']:a>.3?['badge-md','Media']:['badge-lo','Baja'];const dir=v.r>.05?'\u2191 M\xE1s dolor':v.r<-.05?'\u2193 Menos dolor':'\u2192 Neutro';return`<div class="corr-item"><div><div style="font-size:.38rem;">${v.n}</div><div style="font-size:.3rem;color:#888;">${dir}</div></div><span class="corr-badge ${bc}">${v.r.toFixed(2)} \xB7 ${lb}</span></div>`;}).join('');
+  // Análisis por fase del ciclo
+  const p=gO(CK.perfil);const cicloDur=p?.cicloDur||28;const mensDur=p?.mensDur||5;
+  const byFase={Menstruaci\u00f3n:[],Folicular:[],Ovulaci\u00f3n:[],L\u00FAtea:[]};
+  regs.forEach(r=>{if(!r.diaCiclo)return;const d=r.diaCiclo;if(d<=mensDur)byFase['Menstruaci\u00f3n'].push(r.dolor);else if(d<=cicloDur*.35)byFase['Folicular'].push(r.dolor);else if(d<=cicloDur*.5)byFase['Ovulaci\u00f3n'].push(r.dolor);else byFase['L\u00FAtea'].push(r.dolor);});
+  cc.innerHTML=Object.entries(byFase).filter(([,v])=>v.length>0).map(([fase,vals])=>`<div class="corr-item"><span style="font-size:.38rem;">${fase}</span><span class="corr-badge badge-hi" style="font-size:.32rem;">Dolor prom: ${avg(vals).toFixed(1)}/10 (${vals.length} d\xEDas)</span></div>`).join('')||'<span style="font-size:.35rem;color:#888;">Sin suficientes datos de ciclo.</span>';
+  const hd=regs.filter(r=>r.dolor>=6);
+  if(hd.length){const fr={};hd.forEach(r=>[...(r.sintomasPMS||[]),...(r.sintomasEmoc||[])].forEach(s=>{fr[s]=(fr[s]||0)+1;}));sy.innerHTML=Object.entries(fr).sort((a,b)=>b[1]-a[1]).map(([s,c])=>`<div class="sb on">${s} <strong>(${c})</strong></div>`).join('')||'Sin datos.';}
+  else sy.innerHTML='<span style="font-size:.35rem;color:#888;">Sin registros con dolor\u22656 a\xFAn.</span>';
+}
+
+function refreshSync(){
+  const regs=gR(CK.reg),labs=gR(CK.lab),meds=gR(CK.meds),ciclos=gR(CK.ciclos);
+  document.getElementById('stat-reg').textContent=regs.length;
+  document.getElementById('stat-lab').textContent=labs.length;
+  document.getElementById('stat-med').textContent=meds.length;
+  document.getElementById('stat-ciclos').textContent=ciclos.length;
+  document.getElementById('stat-dias').textContent=new Set(regs.map(r=>r.fecha)).size;
+}
+
+function exportBackup(){
+  const data={version:1,app:'bitacora-salud-ciclo',exportado:new Date().toISOString(),perfil:gO(CK.perfil),registros:gR(CK.reg),laboratorio:gR(CK.lab),medicamentos:gR(CK.meds),tomas:gR(CK.tomas),ciclos:gR(CK.ciclos)};
+  const fname='salud_femenina_'+new Date().toISOString().slice(0,10)+'.json';
+  const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data,null,2));a.download=fname;a.click();
+  showToast('backup-msg','\u2713 Descargado: '+fname);
+}
+function exportCSV(){
+  const regs=gR(CK.reg);if(!regs.length){alert('Sin registros.');return;}
+  const h=['fecha','hora','dolor','colico','tipoColico','brux','muscular','mens','flujoHoy','diaCiclo','dolorLoc','sintomasPMS','sintomasEmoc','sintomasBrux','sintomasMusc','sintomasNoc','sex','est','animo','suenoH','suenoQ','suenoD','pasos','emin','etipo','energia','des','com','cen','snk','agua','caf','alc','ps','pd','fc','temp','notas'];
+  const rows=regs.map(r=>h.map(k=>{let v=r[k];if(Array.isArray(v))v=v.join('|');return'"'+(v!=null?String(v).replace(/"/g,'""'):'')+'"';}).join(','));
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent([h.join(','),...rows].join('\n'));a.download='registros_salud_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  showToast('backup-msg','\u2713 CSV descargado');
+}
+function copyMedico(){
+  const regs=gR(CK.reg),meds=gR(CK.meds),ciclos=gR(CK.ciclos);const p=gO(CK.perfil)||{};
+  if(!regs.length){alert('Sin registros.');return;}
+  const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
+  const dolor=regs.map(r=>r.dolor),hd=regs.filter(r=>r.dolor>=6);
+  const fr={};hd.forEach(r=>[...(r.sintomasPMS||[]),...(r.sintomasEmoc||[])].forEach(s=>{fr[s]=(fr[s]||0)+1;}));
+  const txt=`RESUMEN BIT\xC1CORA SALUD FEMENINA\nGenerado: ${new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'})}\nPaciente: ${p.nombre||'N/A'} | Tipo sangre: ${p.sangre||'N/A'}\nAnticonceptivo: ${p.anticon||'N/A'} | Ciclo prom: ${p.cicloDur||28} d\xEDas\n\nDOLOR GENERAL\nPromedio: ${avg(dolor).toFixed(1)}/10 | M\xE1ximo: ${Math.max(...dolor)}/10\nD\xEDas con dolor \u2265 7: ${regs.filter(r=>r.dolor>=7).length}\n\nC\xD3LICOS\nPromedio: ${avg(regs.map(r=>r.colico||0)).toFixed(1)}/10\n\nBRUXISMO\nPromedio: ${avg(regs.map(r=>r.brux||0)).toFixed(1)}/10\n\nSUE\xD1O\nPromedio: ${avg(regs.map(r=>r.suenoH)).toFixed(1)} h/noche\n\nMEDICAMENTOS ACTUALES\n${meds.map(m=>`\u2022 ${m.nombre} ${m.dosis}${m.unidad} \u2014 ${m.frecuencia}`).join('\n')||'No registrados'}\n\n\xDALTIMOS CICLOS\n${ciclos.slice(-4).map(c=>`\u2022 Inicio: ${c.inicio} | Fin: ${c.fin||'en curso'} | Flujo: ${['','M\xEDnimo','Ligero','Moderado','Abundante','Muy abundante'][c.flujo]||'-'}`).join('\n')||'Sin ciclos registrados'}\n\nS\xCDNTOMAS M\xC1S FRECUENTES (dolor\u22656)\n${Object.entries(fr).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([s,c])=>`\u2022 ${s}: ${c} d\xEDas`).join('\n')||'Sin datos'}\n\nCondiciones conocidas: ${(p.condiciones||[]).join(', ')||'No registradas'}`;
+  navigator.clipboard.writeText(txt).then(()=>showToast('backup-msg','\u2713 Resumen copiado')).catch(()=>alert(txt));
+}
+function restoreBackup(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);const msg=document.getElementById('restore-msg');
+      let added=0;
+      if(data.perfil)sR(CK.perfil,data.perfil);
+      if(data.registros){const cur=gR(CK.reg);const ids=new Set(cur.map(r=>r.id));const nw=data.registros.filter(r=>!ids.has(r.id));sR(CK.reg,[...cur,...nw]);added+=nw.length;}
+      if(data.laboratorio){const cur=gR(CK.lab);const ids=new Set(cur.map(r=>String(r.id)));const nw=data.laboratorio.filter(r=>!ids.has(String(r.id)));sR(CK.lab,[...cur,...nw]);}
+      if(data.medicamentos)sR(CK.meds,data.medicamentos);
+      if(data.ciclos){const cur=gR(CK.ciclos);const ids=new Set(cur.map(r=>r.id));const nw=data.ciclos.filter(r=>!ids.has(r.id));sR(CK.ciclos,[...cur,...nw]);}
+      msg.style.color='#2E7D32';msg.textContent=`\u2713 ${added} registros importados.`;refreshSync();loadPerfil();
+    }catch(err){document.getElementById('restore-msg').style.color='#A32D2D';document.getElementById('restore-msg').textContent='Error: '+err.message;}
+  };
+  reader.readAsText(file);input.value='';
+}
+
+// Inicializar
+const now=new Date();
+document.getElementById('r-fecha').value=now.toISOString().slice(0,10);
+document.getElementById('r-hora').value=now.toTimeString().slice(0,5);
+document.getElementById('c-inicio').value=now.toISOString().slice(0,10);
+document.querySelectorAll('input[type=range]').forEach(el=>{
+  const color=el.id.includes('brux')?'#7B1FA2':el.id.includes('musc')?'#1565C0':'#185FA5';
+  updBg(el,color);
+});
+loadPerfil();loadMedPanel();loadCicloPanel();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw_ciclo.js').catch(e=>console.log('SW error',e));
+  });
+}
+</script>
+</body>
+</html>

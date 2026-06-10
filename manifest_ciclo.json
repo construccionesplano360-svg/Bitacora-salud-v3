@@ -1,0 +1,24 @@
+{
+  "name": "Bitácora de Salud — Ciclo y Síntomas",
+  "short_name": "Salud Ciclo",
+  "description": "Bitácora de salud: ciclo menstrual, síntomas, dolor, medicación y laboratorio",
+  "start_url": "./bitacora_femenina.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#185FA5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

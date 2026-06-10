@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#185FA5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bitácora Salud">
+<meta name="description" content="Bitácora de salud diaria con correlación de síntomas, medicación y laboratorio">
+<link rel="manifest" href="manifest.json">
+<title>Bitácora de Salud</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{font-size:48px;}
+body{font-size:1rem;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.4;background:#f5f5f5;color:#1a1a1a;}
+.nav{display:flex;overflow-x:auto;gap:0;border-bottom:2px solid #ddd;background:#fff;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:0;z-index:100;}
+.nav::-webkit-scrollbar{display:none;}
+.ntab{flex:0 0 auto;padding:.4rem .55rem;font-size:.46rem;font-weight:600;cursor:pointer;color:#888;border-bottom:3px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:.18rem;}
+.ntab.on{color:#185FA5;border-bottom-color:#185FA5;}
+.panel{display:none;padding:.55rem;}
+.panel.on{display:block;}
+.sec{font-size:.34rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.07em;margin:.65rem 0 .3rem;display:flex;align-items:center;gap:.18rem;}
+.fld{display:flex;flex-direction:column;gap:.18rem;margin-bottom:.42rem;}
+.fld label{font-size:.46rem;color:#555;font-weight:600;}
+.fld input,.fld select,.fld textarea{font-size:.46rem;padding:.35rem .4rem;border:1.5px solid #ccc;border-radius:.3rem;background:#fff;color:#1a1a1a;width:100%;-webkit-appearance:none;appearance:none;}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:#185FA5;}
+.fld textarea{resize:vertical;min-height:2.2rem;line-height:1.5;}
+.fld .hint{font-size:.32rem;color:#aaa;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;}
+.slider-wrap{background:#f0f4f8;border-radius:.3rem;padding:.38rem .42rem;margin-bottom:.42rem;}
+.slider-lbl{font-size:.46rem;font-weight:600;color:#1a1a1a;margin-bottom:.28rem;}
+.slider-row{display:flex;align-items:center;gap:.28rem;}
+.slider-row .edge{font-size:.32rem;color:#888;white-space:nowrap;}
+.sval{font-size:.65rem;font-weight:700;min-width:1rem;text-align:right;}
+input[type=range]{flex:1;height:.22rem;-webkit-appearance:none;appearance:none;border-radius:.11rem;outline:none;cursor:pointer;background:linear-gradient(to right,#185FA5 0%,#185FA5 0%,#ccc 0%,#ccc 100%);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:.75rem;height:.75rem;border-radius:50%;background:#185FA5;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1.5px #185FA5;}
+input[type=range]::-moz-range-thumb{width:.72rem;height:.72rem;border-radius:50%;background:#185FA5;cursor:pointer;border:2px solid #fff;}
+input[type=range]::-moz-range-track{height:.22rem;background:#ccc;border-radius:.11rem;}
+input[type=range]::-moz-range-progress{height:.22rem;background:#185FA5;border-radius:.11rem;}
+.slider-sub{display:flex;justify-content:space-between;font-size:.3rem;color:#aaa;margin-top:.18rem;}
+.sym-grid{display:flex;flex-wrap:wrap;gap:.2rem;}
+.sb{padding:.28rem .38rem;border:1.5px solid #ccc;border-radius:.6rem;font-size:.4rem;cursor:pointer;background:#fff;color:#666;line-height:1;user-select:none;}
+.sb.on{background:#deeeff;border-color:#185FA5;color:#0C447C;font-weight:600;}
+.btn{width:100%;padding:.42rem;font-size:.46rem;font-weight:600;border-radius:.3rem;cursor:pointer;border:1.5px solid #ccc;background:#fff;color:#1a1a1a;margin-bottom:.3rem;display:flex;align-items:center;justify-content:center;gap:.22rem;}
+.btn:active{opacity:.7;}
+.btn-blue{background:#185FA5;color:#fff;border:none;}
+.btn-blue:active{background:#0C447C;}
+.btn-green{background:#3B6D11;color:#fff;border:none;}
+.btn-green:active{background:#27500A;}
+.btn-red{background:#fff0f0;color:#A32D2D;border:1.5px solid #f09595;}
+.toast-bar{display:none;background:#EAF3DE;border:1.5px solid #97C459;border-radius:.3rem;padding:.35rem .42rem;font-size:.42rem;color:#27500A;font-weight:600;text-align:center;margin-bottom:.35rem;}
+.mc{background:#f0f4f8;border-radius:.3rem;padding:.38rem .42rem;}
+.mc .lbl{font-size:.32rem;color:#888;margin-bottom:.1rem;}
+.mc .val{font-size:.7rem;font-weight:700;color:#1a1a1a;}
+.card{background:#fff;border:1.5px solid #e0e0e0;border-radius:.4rem;padding:.48rem;margin-bottom:.35rem;}
+.card-title{font-size:.46rem;font-weight:700;margin-bottom:.12rem;}
+.card-desc{font-size:.38rem;color:#666;margin-bottom:.38rem;line-height:1.5;}
+.info-box{background:#e8f4fd;border:1.5px solid #85B7EB;border-radius:.3rem;padding:.35rem .38rem;font-size:.38rem;color:#042C53;margin-bottom:.38rem;line-height:1.5;}
+.warn-box{background:#fff3ee;border:1.5px solid #F0997B;border-radius:.3rem;padding:.35rem .38rem;font-size:.38rem;color:#4A1B0C;margin-bottom:.3rem;line-height:1.5;}
+.alc-card{background:#f7f7f7;border-radius:.3rem;padding:.38rem;margin-bottom:.3rem;}
+.del-btn{width:100%;padding:.35rem;background:#fff0f0;border:1.5px solid #f09595;color:#A32D2D;border-radius:.28rem;cursor:pointer;font-size:.38rem;display:flex;align-items:center;justify-content:center;gap:.18rem;margin-top:.22rem;}
+.del-btn:active{opacity:.7;}
+.hr-card{background:#fff;border:1.5px solid #e0e0e0;border-radius:.3rem;padding:.35rem .38rem;margin-bottom:.22rem;}
+.hr-date{font-size:.32rem;color:#888;margin-bottom:.1rem;}
+.hr-row2{display:flex;align-items:center;justify-content:space-between;}
+.pain-pill{display:inline-block;padding:.1rem .32rem;border-radius:.5rem;font-size:.38rem;font-weight:700;}
+.chart-w{position:relative;width:100%;height:5.5rem;margin:.28rem 0 .55rem;}
+.corr-item{display:flex;align-items:center;justify-content:space-between;padding:.32rem 0;border-bottom:1.5px solid #eee;}
+.corr-badge{font-size:.32rem;font-weight:700;padding:.08rem .28rem;border-radius:.5rem;}
+.badge-hi{background:#FCEBEB;color:#791F1F;}
+.badge-md{background:#FAEEDA;color:#633806;}
+.badge-lo{background:#EAF3DE;color:#27500A;}
+.med-card{background:#f7f7f7;border-radius:.3rem;padding:.38rem;margin-bottom:.3rem;}
+.restore-zone{border:2px dashed #ccc;border-radius:.3rem;padding:.65rem .42rem;text-align:center;cursor:pointer;font-size:.4rem;color:#888;}
+.restore-zone:active{background:#f5f5f5;}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="ntab on" onclick="T('reg')">&#9998; Registro</div>
+  <div class="ntab" onclick="T('med')">&#128138; Medicaci&#xF3;n</div>
+  <div class="ntab" onclick="T('lab')">&#128300; Lab</div>
+  <div class="ntab" onclick="T('hist')">&#128337; Historial</div>
+  <div class="ntab" onclick="T('corr')">&#128200; Correlaci&#xF3;n</div>
+  <div class="ntab" onclick="T('backup')">&#128190; Respaldo</div>
+</div>
+
+<div id="panel-reg" class="panel on">
+  <div id="toast-r" class="toast-bar"></div>
+  <div class="sec">Fecha y hora</div>
+  <div class="g2">
+    <div class="fld"><label>Fecha</label><input type="date" id="r-fecha"></div>
+    <div class="fld"><label>Hora</label><input type="time" id="r-hora"></div>
+  </div>
+  <div class="sec">Dolor</div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Nivel de dolor</div>
+    <div class="slider-row">
+      <span class="edge">0</span>
+      <input type="range" min="0" max="10" value="0" step="1" id="r-dolor" oninput="updD(this)">
+      <span class="edge">10</span>
+      <span class="sval" id="r-dolor-v" style="color:#3B6D11;">0</span>
+    </div>
+    <div class="slider-sub"><span>Sin dolor</span><span>Moderado</span><span>Insoportable</span></div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>&#xBF;D&#xF3;nde duele?</label><input type="text" id="r-dloc" placeholder="cabeza, espalda..."></div>
+    <div class="fld"><label>Tipo de dolor</label>
+      <select id="r-dtipo">
+        <option value="">&#8212; tipo &#8212;</option>
+        <option>Pulsante</option><option>Ardor</option><option>Punzante</option>
+        <option>Opresivo</option><option>Sordo / difuso</option>
+        <option>El&#xE9;ctrico</option><option>C&#xF3;lico</option><option>Otro</option>
+      </select>
+    </div>
+  </div>
+  <div class="sec">S&#xED;ntomas</div>
+  <div class="sym-grid" id="sym-grid">
+    <div class="sb" onclick="tS(this)">Fatiga</div>
+    <div class="sb" onclick="tS(this)">N&#xE1;usea</div>
+    <div class="sb" onclick="tS(this)">Mareo</div>
+    <div class="sb" onclick="tS(this)">Inflamaci&#xF3;n</div>
+    <div class="sb" onclick="tS(this)">Hormigueo</div>
+    <div class="sb" onclick="tS(this)">Rigidez</div>
+    <div class="sb" onclick="tS(this)">Dif. respirar</div>
+    <div class="sb" onclick="tS(this)">Palpitaciones</div>
+    <div class="sb" onclick="tS(this)">Visi&#xF3;n borrosa</div>
+    <div class="sb" onclick="tS(this)">Insomnio</div>
+    <div class="sb" onclick="tS(this)">Fiebre</div>
+    <div class="sb" onclick="tS(this)">Cefal&#xE9;a</div>
+    <div class="sb" onclick="tS(this)">Diarrea</div>
+    <div class="sb" onclick="tS(this)">Estre&#xF1;imiento</div>
+    <div class="sb" onclick="tS(this)">Edema</div>
+    <div class="sb" onclick="tS(this)">Sarpullido</div>
+    <div class="sb" onclick="tS(this)">Picaz&#xF3;n</div>
+  <div class="sb" onclick="tS(this)">Dolor en ojos</div>
+  <div class="sb" onclick="tS(this)">Ojo reseco</div>
+  <div class="sb" onclick="tS(this)">Ardor de ojos</div>
+  </div>
+  <div class="fld" style="margin-top:.35rem;"><label>Otro s&#xED;ntoma</label><input type="text" id="r-sex" placeholder="Desc&#xED;belo aqu&#xED;..."></div>
+
+  <div class="sec">Sue&#xF1;o (noche anterior)</div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Horas dormidas</div>
+    <div class="slider-row">
+      <span class="edge">0</span>
+      <input type="range" min="0" max="13" value="7" step="0.5" id="r-sh" oninput="updR(this,'r-sh-v',1)">
+      <span class="edge">13</span>
+      <span class="sval" id="r-sh-v">7.0</span>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="fld"><label>Calidad del sue&#xF1;o</label>
+      <select id="r-sq"><option value="5">Excelente</option><option value="4">Buena</option><option value="3" selected>Regular</option><option value="2">Mala</option><option value="1">Muy mala</option></select>
+    </div>
+    <div class="fld"><label>Despertares</label><input type="number" id="r-sd" min="0" max="20" value="0" inputmode="numeric"></div>
+  </div>
+
+  <div class="sec">Actividad f&#xED;sica</div>
+  <div class="g2">
+    <div class="fld"><label>Pasos del d&#xED;a</label><input type="number" id="r-pasos" placeholder="0" min="0" inputmode="numeric"></div>
+    <div class="fld"><label>Min. de ejercicio</label><input type="number" id="r-emin" placeholder="0" min="0" inputmode="numeric"></div>
+  </div>
+  <div class="fld"><label>Tipo de ejercicio</label><input type="text" id="r-etipo" placeholder="caminata, nataci&#xF3;n, pesas..."></div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Nivel de energ&#xED;a</div>
+    <div class="slider-row">
+      <span class="edge">Bajo</span>
+      <input type="range" min="1" max="5" value="3" step="1" id="r-en" oninput="updR(this,'r-en-v',0)">
+      <span class="edge">Alto</span>
+      <span class="sval" id="r-en-v">3</span>
+    </div>
+  </div>
+
+  <div class="sec">Alimentaci&#xF3;n</div>
+  <div class="fld"><label>Desayuno</label><textarea id="r-des" placeholder="Qu&#xE9; y cu&#xE1;nto comiste..."></textarea></div>
+  <div class="fld"><label>Comida</label><textarea id="r-com" placeholder="Qu&#xE9; y cu&#xE1;nto comiste..."></textarea></div>
+  <div class="fld"><label>Cena</label><textarea id="r-cen" placeholder="Qu&#xE9; y cu&#xE1;nto comiste..."></textarea></div>
+  <div class="fld"><label>Snacks</label><textarea id="r-snk" placeholder="Botanas, colaciones..."></textarea></div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Agua consumida (litros)</div>
+    <div class="slider-row">
+      <span class="edge">0</span>
+      <input type="range" min="0" max="5" value="2" step="0.25" id="r-agua" oninput="updR(this,'r-agua-v',2)">
+      <span class="edge">5L</span>
+      <span class="sval" id="r-agua-v">2.00</span>
+    </div>
+  </div>
+  <div class="fld"><label>Cafe&#xED;na</label>
+    <select id="r-caf"><option value="0">Nada</option><option value="1">1 taza</option><option value="2">2&#x2013;3 tazas</option><option value="3">4 o m&#xE1;s</option></select>
+  </div>
+
+  <div class="sec">Alcohol</div>
+  <div class="info-box">Registra cada bebida por separado. El tipo de cerveza o vino puede hacer diferencia en las reacciones de tu cuerpo.</div>
+  <div id="alc-list"></div>
+  <button class="btn" onclick="addAlc()">+ Agregar bebida</button>
+
+  <div class="sec">Signos vitales</div>
+  <div class="g2">
+    <div class="fld"><label>Presi&#xF3;n sist&#xF3;lica</label><input type="number" id="r-ps" placeholder="120" inputmode="numeric"><div class="hint">Normal: 90&#x2013;120 mmHg</div></div>
+    <div class="fld"><label>Presi&#xF3;n diast&#xF3;lica</label><input type="number" id="r-pd" placeholder="80" inputmode="numeric"><div class="hint">Normal: 60&#x2013;80 mmHg</div></div>
+    <div class="fld"><label>Frec. card&#xED;aca bpm</label><input type="number" id="r-fc" placeholder="70" inputmode="numeric"><div class="hint">Normal: 60&#x2013;100</div></div>
+    <div class="fld"><label>Temperatura &#xB0;C</label><input type="number" id="r-temp" placeholder="36.6" step="0.1" inputmode="decimal"><div class="hint">Normal: 36&#x2013;37.5</div></div>
+  </div>
+
+  <div class="sec">Estado emocional</div>
+  <div class="slider-wrap">
+    <div class="slider-lbl">Nivel de estr&#xE9;s</div>
+    <div class="slider-row">
+      <span class="edge">Bajo</span>
+      <input type="range" min="1" max="5" value="2" step="1" id="r-est" oninput="updR(this,'r-est-v',0)">
+      <span class="edge">Alto</span>
+      <span class="sval" id="r-est-v">2</span>
+    </div>
+  </div>
+  <div class="fld"><label>Estado de &#xE1;nimo</label>
+    <select id="r-animo"><option value="5">Muy bien</option><option value="4">Bien</option><option value="3" selected>Neutro</option><option value="2">Bajo</option><option value="1">Muy bajo</option></select>
+  </div>
+
+  <div class="sec">Notas</div>
+  <div class="fld"><label>Observaciones libres del d&#xED;a</label><textarea id="r-notas" placeholder="Eventos, exposiciones, clima, algo inusual..."></textarea></div>
+
+  <button class="btn btn-blue" onclick="guardar()" style="margin-top:.2rem;">&#128190; Guardar registro del d&#xED;a</button>
+  <button class="btn" onclick="limpiar()">&#10005; Limpiar formulario</button>
+</div>
+
+<div id="panel-med" class="panel">
+  <div id="toast-m" class="toast-bar"></div>
+  <div class="info-box">Agrega tus medicamentos y suplementos activos.</div>
+  <div class="sec">Mis medicamentos</div>
+  <div id="med-list"></div>
+  <button class="btn" onclick="addMed()">+ Agregar medicamento</button>
+  <button class="btn btn-blue" onclick="saveMeds()">&#128190; Guardar lista</button>
+  <div class="sec" style="margin-top:.65rem;">Toma de hoy</div>
+  <p style="font-size:.4rem;color:#666;margin-bottom:.35rem;">Marca qu&#xE9; tomaste hoy y a qu&#xE9; hora.</p>
+  <div id="med-toma"></div>
+  <div class="fld" style="margin-top:.35rem;"><label>Efectos adversos de hoy</label><textarea id="med-ef" placeholder="N&#xE1;usea, mareo, sarpullido..."></textarea></div>
+  <button class="btn btn-blue" onclick="guardarToma()">&#10003; Registrar toma de hoy</button>
+</div>
+
+<div id="panel-lab" class="panel">
+  <div id="toast-l" class="toast-bar"></div>
+  <div class="info-box">Carga resultados de an&#xE1;lisis cl&#xED;nicos para graficar tendencias.</div>
+  <div class="sec">Glucosa</div>
+  <div id="lab-glu"></div>
+  <button class="btn" onclick="addLabRow('glu')">+ Agregar lectura de glucosa</button>
+  <div class="sec" style="margin-top:.55rem;">Presi&#xF3;n arterial</div>
+  <div id="lab-bp"></div>
+  <button class="btn" onclick="addLabRow('bp')">+ Agregar lectura de presi&#xF3;n</button>
+  <div class="sec" style="margin-top:.55rem;">Otros an&#xE1;lisis</div>
+  <div id="lab-gen"></div>
+  <button class="btn" onclick="addLabRow('gen')">+ Agregar otro resultado</button>
+  <button class="btn btn-blue" onclick="guardarLab()" style="margin-top:.42rem;">&#128190; Guardar an&#xE1;lisis</button>
+  <div class="sec" style="margin-top:.65rem;">Tendencia glucosa</div>
+  <div class="chart-w"><canvas id="c-glu"></canvas></div>
+  <div class="sec">Tendencia presi&#xF3;n arterial</div>
+  <div class="chart-w"><canvas id="c-bp"></canvas></div>
+</div>
+
+<div id="panel-hist" class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.38rem;">
+    <span class="sec" style="margin:0;">&#xDA;ltimos registros</span>
+    <button class="btn" onclick="loadHist()" style="width:auto;padding:.28rem .42rem;margin:0;font-size:.38rem;">&#8635; Actualizar</button>
+  </div>
+  <div id="hist-list"></div>
+  <div class="sec" style="margin-top:.55rem;">Tendencia dolor</div>
+  <div class="chart-w"><canvas id="c-dolor"></canvas></div>
+  <div class="sec">Sue&#xF1;o y pasos</div>
+  <div class="chart-w"><canvas id="c-sueno"></canvas></div>
+</div>
+
+<div id="panel-corr" class="panel">
+  <div id="corr-alert"></div>
+  <div class="sec">Resumen</div>
+  <div class="g2" id="corr-stats" style="margin-bottom:.48rem;gap:.3rem;"></div>
+  <div class="sec">Correlaci&#xF3;n con dolor</div>
+  <p style="font-size:.38rem;color:#666;margin-bottom:.35rem;line-height:1.5;">Qu&#xE9; tanto influye cada variable en tus d&#xED;as de dolor. Se necesitan al menos 3 registros.</p>
+  <div id="corr-tbl"></div>
+  <div class="sec" style="margin-top:.55rem;">S&#xED;ntomas en d&#xED;as dolor &#x2265; 6</div>
+  <div id="corr-sym" class="sym-grid" style="margin-bottom:.48rem;pointer-events:none;"></div>
+  <div class="sec">Alcohol en d&#xED;as de dolor alto</div>
+  <div id="corr-alc" style="font-size:.38rem;color:#666;margin-bottom:.48rem;"></div>
+  <div class="sec">Alimentos en d&#xED;as de dolor alto</div>
+  <div id="corr-food" style="font-size:.38rem;color:#666;margin-bottom:.55rem;"></div>
+</div>
+
+<div id="panel-backup" class="panel">
+  <div id="backup-msg" class="toast-bar"></div>
+  <div class="sec">Estado de datos</div>
+  <div class="g2" style="gap:.3rem;margin-bottom:.55rem;">
+    <div class="mc"><div class="lbl">Registros</div><div class="val" id="stat-reg">0</div></div>
+    <div class="mc"><div class="lbl">D&#xED;as &#xFA;nicos</div><div class="val" id="stat-dias">0</div></div>
+    <div class="mc"><div class="lbl">An&#xE1;lisis lab</div><div class="val" id="stat-lab">0</div></div>
+    <div class="mc"><div class="lbl">Medicamentos</div><div class="val" id="stat-med">0</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Descargar respaldo</div>
+    <div class="card-desc">Guarda un archivo con todos tus datos. Mu&#xE9;velo a Google Drive, WhatsApp o correo para no perderlo.</div>
+    <button class="btn btn-blue" onclick="exportBackup()">&#8659; Descargar respaldo .json</button>
+    <button class="btn btn-green" onclick="exportCSV()">&#8659; Descargar registros .csv (Excel)</button>
+    <button class="btn" onclick="exportLabCSV()">&#8659; Descargar laboratorio .csv</button>
+    <button class="btn" onclick="copyMedico()">&#128203; Copiar resumen para el m&#xE9;dico</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Restaurar desde respaldo</div>
+    <div class="card-desc">Si cambiaste de tel&#xE9;fono o se borraron los datos, carga aqu&#xED; el .json que descargaste antes.</div>
+    <div class="restore-zone" onclick="document.getElementById('file-restore').click()">
+      <div style="font-size:.65rem;margin-bottom:.18rem;">&#8679;</div>
+      Toca aqu&#xED; para seleccionar tu archivo de respaldo
+    </div>
+    <input type="file" id="file-restore" accept=".json" style="display:none;" onchange="restoreBackup(this)">
+    <div id="restore-msg" style="font-size:.38rem;margin-top:.22rem;"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:#A32D2D;">&#9888; Zona de riesgo</div>
+    <div class="card-desc">Descarga tu respaldo antes. Esta acci&#xF3;n borra todo y no se puede deshacer.</div>
+    <button class="btn btn-red" onclick="if(confirm('&#xBF;Borrar TODOS los datos? No se puede deshacer.')){['sb_reg','sb_lab','sb_meds','sb_tomas'].forEach(k=>localStorage.removeItem(k));refreshSync();}">
+      &#128465; Borrar todos los datos
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const CK={reg:'sb_reg',lab:'sb_lab',meds:'sb_meds',tomas:'sb_tomas'};
+const gR=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}};
+const sR=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let CH={};
+
+function updBg(el){const p=((el.value-el.min)/(el.max-el.min)*100).toFixed(1);el.style.background=`linear-gradient(to right,#185FA5 ${p}%,#ccc ${p}%)`;}
+function updR(el,id,d){updBg(el);document.getElementById(id).textContent=parseFloat(el.value).toFixed(d);}
+function updD(el){
+  updBg(el);const v=parseInt(el.value);
+  const out=document.getElementById('r-dolor-v');out.textContent=v;
+  out.style.color=['#3B6D11','#3B6D11','#639922','#BA7517','#BA7517','#BA7517','#BA7517','#A32D2D','#A32D2D','#791F1F','#791F1F'][v];
+}
+function T(t){
+  const tabs=['reg','med','lab','hist','corr','backup'];
+  document.querySelectorAll('.ntab').forEach((el,i)=>el.classList.toggle('on',tabs[i]===t));
+  document.querySelectorAll('.panel').forEach(el=>el.classList.remove('on'));
+  document.getElementById('panel-'+t).classList.add('on');
+  if(t==='hist')loadHist();if(t==='corr')loadCorr();if(t==='backup')refreshSync();if(t==='med')loadMedPanel();if(t==='lab')renderLabCharts();
+}
+function tS(el){el.classList.toggle('on');}
+function getSym(){return Array.from(document.querySelectorAll('#sym-grid .sb.on')).map(e=>e.textContent);}
+
+const ALC={
+  'Cerveza':{s:['Lager / Pilsner','IPA (Indian Pale Ale)','Pale Ale','Stout / Porter','Weizen / Trigo','Amber / Rojiza','Sour / \xC1cida','Belgian Ale','Sin gluten','Artesanal'],h:'Contiene gluten, l\xFApulo, levadura'},
+  'Vino tinto':{s:['Cabernet Sauvignon','Merlot','Malbec','Syrah / Shiraz','Tempranillo','Pinot Noir','Otro tinto'],h:'Sulfitos, taninos, histaminas'},
+  'Vino blanco':{s:['Chardonnay','Sauvignon Blanc','Riesling','Moscato','Pinot Grigio','Otro blanco'],h:'Contiene sulfitos'},
+  'Vino rosado':{s:['Rosado seco','Rosado semiseco','Espumoso rosado'],h:'Contiene sulfitos'},
+  'Champagne / Espumoso':{s:['Brut','Extra Brut','Demi-sec','Cava','Prosecco'],h:'Sulfitos, CO2'},
+  'Mezcal / Tequila':{s:['Blanco / Plata','Reposado','\xC1\xF1ejo','Mezcal artesanal'],h:'Base de agave; el mezcal puede tener humo'},
+  'Whisky / Bourbon':{s:['Scotch single malt','Blended','Bourbon','Rye','Irish'],h:'Granos, puede tener gluten residual'},
+  'Ron':{s:['Blanco','Dorado','\xC1\xF1ejo','Oscuro','Spiced'],h:'Base de ca\xF1a de az\xFAcar'},
+  'Vodka':{s:['Trigo','Papa','Ma\xEDz','Sin gluten / Premium'],h:'Muy purificado'},
+  'Gin':{s:['London Dry','Artesanal / bot\xE1nico','Mediterranean'],h:'Enebro, coriandro, c\xEDtricos'},
+  'Sidra':{s:['Seca','Semiseca','Dulce','Pera'],h:'Manzana, sin gluten'},
+  'Bebida mixta':{s:['Margarita','Mojito','Michelada','Paloma','Pi\xF1a colada','Otro c\xF3ctel'],h:'Anota ingredientes'},
+  'Otra':{s:['Pulque','Tepache','Artesanal','Otra'],h:''}
+};
+function addAlc(val){
+  const c=document.getElementById('alc-list');const div=document.createElement('div');div.className='alc-card';
+  const v=val||{tipo:'Cerveza',sub:'',cant:'1',desc:''};const subs=ALC[v.tipo]?.s||[];
+  div.innerHTML=`<div class="fld"><label>Tipo de bebida</label><select class="a-t" onchange="updAlcSub(this)">${Object.keys(ALC).map(k=>`<option${k===v.tipo?' selected':''}>${k}</option>`).join('')}</select></div>
+    <div class="fld"><label>Variedad / estilo</label><select class="a-s">${subs.map(s=>`<option${s===v.sub?' selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="g2">
+      <div class="fld"><label>Cantidad</label><select class="a-c"><option>Menos de 1</option><option selected>1</option><option>2</option><option>3</option><option>4+</option></select></div>
+      <div class="fld"><label>Marca espec\xEDfica</label><input type="text" class="a-d" value="${v.desc||''}" placeholder="Corona, Modelo..."></div>
+    </div>
+    <div style="font-size:.32rem;color:#888;margin-bottom:.18rem;" class="a-h">${ALC[v.tipo]?.h||''}</div>
+    <button class="del-btn" onclick="this.closest('.alc-card').remove()">&#128465; Eliminar esta bebida</button>`;
+  c.appendChild(div);
+}
+function updAlcSub(sel){const b=sel.closest('.alc-card'),t=sel.value;b.querySelector('.a-s').innerHTML=(ALC[t]?.s||[]).map(s=>`<option>${s}</option>`).join('');b.querySelector('.a-h').textContent=ALC[t]?.h||'';}
+function getAlc(){return Array.from(document.querySelectorAll('#alc-list .alc-card')).map(b=>({tipo:b.querySelector('.a-t').value,sub:b.querySelector('.a-s').value,cant:b.querySelector('.a-c').value,desc:b.querySelector('.a-d').value}));}
+
+function showToast(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3000);}
+
+function guardar(){
+  const f=document.getElementById('r-fecha').value;if(!f){alert('Selecciona la fecha.');return;}
+  const meds=gR(CK.meds).map(m=>m.nombre).filter(Boolean);const alc=getAlc();
+  const r={id:Date.now(),fecha:f,hora:document.getElementById('r-hora').value,
+    dolor:parseInt(document.getElementById('r-dolor').value),
+    dloc:document.getElementById('r-dloc').value,dtipo:document.getElementById('r-dtipo').value,
+    sintomas:getSym(),sex:document.getElementById('r-sex').value,
+    suenoH:parseFloat(document.getElementById('r-sh').value),
+    suenoQ:parseInt(document.getElementById('r-sq').value),
+    suenoD:parseInt(document.getElementById('r-sd').value)||0,
+    pasos:parseInt(document.getElementById('r-pasos').value)||0,
+    emin:parseInt(document.getElementById('r-emin').value)||0,
+    etipo:document.getElementById('r-etipo').value,
+    energia:parseInt(document.getElementById('r-en').value),
+    des:document.getElementById('r-des').value,com:document.getElementById('r-com').value,
+    cen:document.getElementById('r-cen').value,snk:document.getElementById('r-snk').value,
+    agua:parseFloat(document.getElementById('r-agua').value),alc,alcN:alc.length,
+    caf:parseInt(document.getElementById('r-caf').value),
+    est:parseInt(document.getElementById('r-est').value),
+    animo:parseInt(document.getElementById('r-animo').value),
+    ps:parseInt(document.getElementById('r-ps').value)||null,
+    pd:parseInt(document.getElementById('r-pd').value)||null,
+    fc:parseInt(document.getElementById('r-fc').value)||null,
+    temp:parseFloat(document.getElementById('r-temp').value)||null,
+    notas:document.getElementById('r-notas').value,meds_activos:meds};
+  const regs=gR(CK.reg);regs.push(r);sR(CK.reg,regs);
+  showToast('toast-r','\u2713 Registro guardado correctamente');
+}
+function limpiar(){
+  ['r-dloc','r-sex','r-pasos','r-emin','r-etipo','r-des','r-com','r-cen','r-snk','r-notas','r-ps','r-pd','r-fc','r-temp'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  [['r-dolor',0],['r-sh',7],['r-en',3],['r-est',2],['r-agua',2]].forEach(([id,val])=>{const el=document.getElementById(id);el.value=val;updBg(el);});
+  document.getElementById('r-dolor-v').textContent='0';document.getElementById('r-dolor-v').style.color='#3B6D11';
+  document.getElementById('r-sh-v').textContent='7.0';document.getElementById('r-en-v').textContent='3';
+  document.getElementById('r-est-v').textContent='2';document.getElementById('r-agua-v').textContent='2.00';
+  document.querySelectorAll('#sym-grid .sb.on').forEach(e=>e.classList.remove('on'));
+  document.getElementById('alc-list').innerHTML='';
+}
+function addMed(med){
+  const d=document.getElementById('med-list');const m=med||{nombre:'',tipo:'Analg\xE9sico',dosis:'',unidad:'mg',frecuencia:'1 vez al d\xEDa'};
+  const div=document.createElement('div');div.className='med-card';
+  div.innerHTML=`<div class="fld"><label>Nombre</label><input type="text" class="m-n" value="${m.nombre}" placeholder="Nombre gen\xE9rico o comercial"></div>
+    <div class="g2">
+      <div class="fld"><label>Tipo</label><select class="m-t"><option>Analg\xE9sico</option><option>Antiinflamatorio</option><option>Antibi\xF3tico</option><option>Suplemento</option><option>Vitamina</option><option>Hormonal</option><option>Neurol\xF3gico</option><option>Otro</option></select></div>
+      <div class="fld"><label>Dosis</label><div style="display:flex;gap:.18rem;"><input type="text" class="m-d" value="${m.dosis}" placeholder="500" style="flex:1;"><select class="m-u" style="width:1.8rem;flex:none;"><option>mg</option><option>g</option><option>ml</option><option>UI</option><option>mcg</option></select></div></div>
+    </div>
+    <div class="fld"><label>Frecuencia</label><select class="m-f"><option>1 vez al d\xEDa</option><option>2 veces al d\xEDa</option><option>3 veces al d\xEDa</option><option>Cada 6h</option><option>Cada 8h</option><option>Cada 12h</option><option>Al dormir</option><option>Seg\xFAn necesidad</option></select></div>
+    <button class="del-btn" onclick="this.closest('.med-card').remove()">&#128465; Eliminar</button>`;
+  div.querySelector('.m-t').value=m.tipo||'Analg\xE9sico';
+  div.querySelector('.m-u').value=m.unidad||'mg';
+  div.querySelector('.m-f').value=m.frecuencia||'1 vez al d\xEDa';
+  d.appendChild(div);
+}
+function saveMeds(){
+  const meds=Array.from(document.querySelectorAll('#med-list .med-card')).map(r=>({nombre:r.querySelector('.m-n').value,tipo:r.querySelector('.m-t').value,dosis:r.querySelector('.m-d').value,unidad:r.querySelector('.m-u').value,frecuencia:r.querySelector('.m-f').value})).filter(m=>m.nombre);
+  sR(CK.meds,meds);loadMedPanel();showToast('toast-m','\u2713 Lista guardada');
+}
+function loadMedPanel(){
+  const meds=gR(CK.meds);document.getElementById('med-list').innerHTML='';meds.forEach(m=>addMed(m));
+  const toma=document.getElementById('med-toma');
+  if(!meds.length){toma.innerHTML='<p style="font-size:.4rem;color:#666;">Primero agrega medicamentos arriba.</p>';return;}
+  toma.innerHTML=meds.map((m,i)=>`<div style="display:flex;align-items:center;gap:.32rem;padding:.35rem 0;border-bottom:1.5px solid #eee;">
+    <input type="checkbox" id="tk-${i}" style="width:.6rem;height:.6rem;cursor:pointer;flex-shrink:0;">
+    <label for="tk-${i}" style="font-size:.4rem;flex:1;line-height:1.4;">${m.nombre}<br><span style="font-size:.32rem;color:#888;">${m.dosis}${m.unidad} \u2014 ${m.frecuencia}</span></label>
+    <select id="th-${i}" style="font-size:.38rem;padding:.22rem .3rem;border:1.5px solid #ccc;border-radius:.28rem;background:#fff;flex-shrink:0;">
+      <option value="">Hora</option><option>06:00</option><option>08:00</option><option>12:00</option><option>14:00</option><option>18:00</option><option>20:00</option><option>22:00</option>
+    </select>
+  </div>`).join('');
+}
+function guardarToma(){
+  const meds=gR(CK.meds);const hoy=new Date().toISOString().slice(0,10);
+  const tomados=meds.map((m,i)=>({med:m.nombre,tomado:document.getElementById('tk-'+i)?.checked||false,hora:document.getElementById('th-'+i)?.value||''}));
+  const tomas=gR(CK.tomas);tomas.push({fecha:hoy,id:Date.now(),tomados,efectos:document.getElementById('med-ef').value});
+  sR(CK.tomas,tomas);showToast('toast-m','\u2713 Toma registrada');
+}
+function addLabRow(type){
+  const c=document.getElementById('lab-'+type);const div=document.createElement('div');div.className='med-card';
+  const td=new Date().toISOString().slice(0,10);
+  if(type==='glu'){
+    div.innerHTML=`<div class="fld"><label>Fecha</label><input type="date" class="l-f" value="${td}"></div>
+      <div class="g2"><div class="fld"><label>Glucosa (mg/dL)</label><input type="number" class="l-v1" placeholder="95" inputmode="numeric"></div>
+      <div class="fld"><label>Contexto</label><select class="l-v2"><option>Ayunas</option><option>Postprandial 2h</option><option>Aleatorio</option><option>Antes ejercicio</option><option>Despu\xE9s ejercicio</option></select></div></div>
+      <div class="fld"><label>Notas</label><input type="text" class="l-n" placeholder="Observaciones..."></div>
+      <button class="del-btn" onclick="this.closest('.med-card').remove()">&#128465; Eliminar</button>`;
+  } else if(type==='bp'){
+    div.innerHTML=`<div class="fld"><label>Fecha</label><input type="date" class="l-f" value="${td}"></div>
+      <div class="g2"><div class="fld"><label>Sist\xF3lica</label><input type="number" class="l-v1" placeholder="120" inputmode="numeric"></div>
+      <div class="fld"><label>Diast\xF3lica</label><input type="number" class="l-v2" placeholder="80" inputmode="numeric"></div></div>
+      <div class="g2"><div class="fld"><label>FC (bpm)</label><input type="number" class="l-v3" placeholder="70" inputmode="numeric"></div>
+      <div class="fld"><label>Notas</label><input type="text" class="l-n" placeholder="Posici\xF3n, hora..."></div></div>
+      <button class="del-btn" onclick="this.closest('.med-card').remove()">&#128465; Eliminar</button>`;
+  } else {
+    div.innerHTML=`<div class="fld"><label>Fecha</label><input type="date" class="l-f" value="${td}"></div>
+      <div class="fld"><label>Nombre del an\xE1lisis</label><input type="text" class="l-v1" placeholder="Hemoglobina, TSH..."></div>
+      <div class="g2"><div class="fld"><label>Valor</label><input type="text" class="l-v2" placeholder="12.5"></div>
+      <div class="fld"><label>Unidad</label><input type="text" class="l-v3" placeholder="g/dL"></div></div>
+      <div class="g2"><div class="fld"><label>Ref. normal</label><input type="text" class="l-v4" placeholder="12\u201317"></div>
+      <div class="fld"><label>Estado</label><select class="l-v5"><option>Normal</option><option>Alto</option><option>Bajo</option><option>Cr\xEDtico</option></select></div></div>
+      <button class="del-btn" onclick="this.closest('.med-card').remove()">&#128465; Eliminar</button>`;
+  }
+  c.appendChild(div);
+}
+function guardarLab(){
+  const labs=gR(CK.lab);
+  ['glu','bp','gen'].forEach(type=>{
+    document.querySelectorAll('#lab-'+type+' .med-card').forEach(row=>{
+      const f=row.querySelector('.l-f')?.value;if(!f)return;
+      const e={id:Date.now()+Math.random(),type,fecha:f,notas:row.querySelector('.l-n')?.value||''};
+      row.querySelectorAll('[class^="l-v"]').forEach((el,i)=>{e['v'+(i+1)]=el.value;});labs.push(e);
+    });
+  });
+  sR(CK.lab,labs);['glu','bp','gen'].forEach(t=>{document.getElementById('lab-'+t).innerHTML='';});
+  showToast('toast-l','\u2713 An\xE1lisis guardados');renderLabCharts();
+}
+function dC(id){if(CH[id]){CH[id].destroy();delete CH[id];}}
+function mkO(dk){const gc=dk?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.07)',tc=dk?'#bbb':'#666';return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}};}
+function renderLabCharts(){
+  const labs=gR(CK.lab);const dk=matchMedia('(prefers-color-scheme:dark)').matches;
+  dC('c-glu');const glus=labs.filter(l=>l.type==='glu').sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(glus.length>1){const o=mkO(dk);o.scales.y.suggestedMin=60;o.scales.y.suggestedMax=200;CH['c-glu']=new Chart(document.getElementById('c-glu'),{type:'line',data:{labels:glus.map(l=>l.fecha.slice(5)),datasets:[{data:glus.map(l=>parseFloat(l.v1)||0),borderColor:'#E24B4A',backgroundColor:'rgba(226,75,74,0.1)',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:'#E24B4A'}]},options:o});}
+  dC('c-bp');const bps=labs.filter(l=>l.type==='bp').sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(bps.length>1){const o=mkO(dk);o.scales.y.suggestedMin=50;o.scales.y.suggestedMax=180;CH['c-bp']=new Chart(document.getElementById('c-bp'),{type:'line',data:{labels:bps.map(l=>l.fecha.slice(5)),datasets:[{data:bps.map(l=>parseFloat(l.v1)||0),borderColor:'#E24B4A',backgroundColor:'transparent',tension:0.3,pointRadius:4,pointBackgroundColor:'#E24B4A'},{data:bps.map(l=>parseFloat(l.v2)||0),borderColor:'#378ADD',backgroundColor:'transparent',tension:0.3,pointRadius:4,pointBackgroundColor:'#378ADD',borderDash:[6,3]}]},options:o});}
+}
+function loadHist(){
+  const regs=gR(CK.reg).slice(-30).reverse();const list=document.getElementById('hist-list');
+  if(!regs.length){list.innerHTML='<div style="text-align:center;padding:1.5rem;font-size:.4rem;color:#888;">Sin registros a\xFAn.</div>';dC('c-dolor');dC('c-sueno');return;}
+  const pB=v=>{const rgb=[[140,210,160],[200,220,100],[240,170,50],[220,80,40],[180,30,30]];const ci=Math.min(Math.floor(v/2.5),4);const c=rgb[ci];return`<span class="pain-pill" style="background:rgba(${c[0]},${c[1]},${c[2]},0.3);color:rgb(${Math.round(c[0]*.4)},${Math.round(c[1]*.32)},${Math.round(c[2]*.2)});">${v}/10</span>`;};
+  list.innerHTML=regs.map(r=>`<div class="hr-card"><div class="hr-date">${r.fecha} ${r.hora||''}</div>
+    <div class="hr-row2"><div style="font-size:.38rem;color:#666;">${r.sintomas.slice(0,3).join(', ')||'Sin s\xEDntomas'}</div>${pB(r.dolor)}</div>
+    <div style="font-size:.32rem;color:#aaa;margin-top:.1rem;">${r.suenoH}h sue\xF1o &nbsp; ${(r.pasos||0).toLocaleString()} pasos</div>
+  </div>`).join('');
+  const src=gR(CK.reg).slice(-21);if(src.length<2){dC('c-dolor');dC('c-sueno');return;}
+  const dk=matchMedia('(prefers-color-scheme:dark)').matches;const lbl=src.map(r=>r.fecha.slice(5));
+  dC('c-dolor');const o1=mkO(dk);o1.scales.y.max=10;o1.scales.y.min=0;
+  CH['c-dolor']=new Chart(document.getElementById('c-dolor'),{type:'line',data:{labels:lbl,datasets:[{data:src.map(r=>r.dolor),borderColor:'#E24B4A',backgroundColor:'rgba(226,75,74,0.1)',fill:true,tension:0.3,pointRadius:4,pointBackgroundColor:'#E24B4A'}]},options:o1});
+  dC('c-sueno');CH['c-sueno']=new Chart(document.getElementById('c-sueno'),{type:'bar',data:{labels:lbl,datasets:[{data:src.map(r=>r.suenoH),backgroundColor:'#378ADD',borderRadius:3},{data:src.map(r=>Math.round(r.pasos/100)/10),backgroundColor:'#1D9E75',borderRadius:3}]},options:mkO(dk)});
+}
+function pearson(xs,ys){const n=xs.length;if(n<3)return null;const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let nm=0,dx2=0,dy2=0;for(let i=0;i<n;i++){const a=xs[i]-mx,b=ys[i]-my;nm+=a*b;dx2+=a*a;dy2+=b*b;}if(!dx2||!dy2)return null;return nm/Math.sqrt(dx2*dy2);}
+function loadCorr(){
+  const regs=gR(CK.reg);
+  const al=document.getElementById('corr-alert'),tw=document.getElementById('corr-tbl'),st=document.getElementById('corr-stats'),sy=document.getElementById('corr-sym'),fo=document.getElementById('corr-food'),ca=document.getElementById('corr-alc');
+  if(regs.length<3){tw.innerHTML='<p style="font-size:.4rem;color:#666;padding:.28rem 0;">Se necesitan al menos 3 registros.</p>';[st,al,sy,fo,ca].forEach(el=>el.innerHTML='');return;}
+  const dolor=regs.map(r=>r.dolor);const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
+  const vars=[{n:'Horas de sue\xF1o',v:regs.map(r=>r.suenoH)},{n:'Calidad sue\xF1o',v:regs.map(r=>r.suenoQ)},{n:'Pasos',v:regs.map(r=>r.pasos)},{n:'Ejercicio min',v:regs.map(r=>r.emin)},{n:'Energ\xEDa',v:regs.map(r=>r.energia)},{n:'Agua (L)',v:regs.map(r=>r.agua)},{n:'Alcohol',v:regs.map(r=>r.alcN||0)},{n:'Cafe\xEDna',v:regs.map(r=>r.caf)},{n:'Estr\xE9s',v:regs.map(r=>r.est)},{n:'Despertares',v:regs.map(r=>r.suenoD)},{n:'Presi\xF3n sist\xF3lica',v:regs.filter(r=>r.ps).map(r=>r.ps),dl:regs.filter(r=>r.ps).map(r=>r.dolor)},{n:'Temperatura',v:regs.filter(r=>r.temp).map(r=>r.temp),dl:regs.filter(r=>r.temp).map(r=>r.dolor)}];
+  const res=vars.map(v=>{const ys=v.dl||dolor;const r=pearson(v.v,ys.slice(0,v.v.length));return{...v,r};}).filter(v=>v.r!==null).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r));
+  st.innerHTML=`<div class="mc"><div class="lbl">Dolor promedio</div><div class="val">${avg(dolor).toFixed(1)}/10</div></div><div class="mc"><div class="lbl">Registros</div><div class="val">${regs.length}</div></div><div class="mc"><div class="lbl">Sue\xF1o prom.</div><div class="val">${avg(regs.map(r=>r.suenoH)).toFixed(1)}h</div></div><div class="mc"><div class="lbl">D\xEDas dolor\u22657</div><div class="val">${regs.filter(r=>r.dolor>=7).length}</div></div>`;
+  const top=res.find(r=>Math.abs(r.r)>.4);
+  al.innerHTML=top?`<div class="warn-box"><strong>Posible detonador:</strong> "${top.n}" (r=${top.r.toFixed(2)}). ${top.r>0?'Valores altos coinciden con m\xE1s dolor.':'Valores altos coinciden con menos dolor.'}</div>`:'';
+  tw.innerHTML=res.map(v=>{const a=Math.abs(v.r);const[bc,lb]=a>.5?['badge-hi','Alta']:a>.3?['badge-md','Media']:['badge-lo','Baja'];const dir=v.r>.05?'\u2191 M\xE1s dolor':v.r<-.05?'\u2193 Menos dolor':'\u2192 Neutro';return`<div class="corr-item"><div><div style="font-size:.4rem;">${v.n}</div><div style="font-size:.32rem;color:#888;">${dir}</div></div><span class="corr-badge ${bc}">${v.r.toFixed(2)} \xB7 ${lb}</span></div>`;}).join('');
+  const hd=regs.filter(r=>r.dolor>=6);
+  if(hd.length){const fr={};hd.forEach(r=>r.sintomas.forEach(s=>{fr[s]=(fr[s]||0)+1;}));sy.innerHTML=Object.entries(fr).sort((a,b)=>b[1]-a[1]).map(([s,c])=>`<div class="sb on">${s} <strong>(${c})</strong></div>`).join('');const afr={};hd.forEach(r=>(r.alc||[]).forEach(a=>{const k=`${a.tipo} \u2014 ${a.sub}`;afr[k]=(afr[k]||0)+1;}));ca.innerHTML=Object.entries(afr).length?Object.entries(afr).sort((a,b)=>b[1]-a[1]).map(([k,c])=>`<div style="padding:.22rem 0;border-bottom:1.5px solid #eee;font-size:.38rem;"><span style="background:#FAEEDA;color:#633806;padding:.08rem .28rem;border-radius:.4rem;">${k}</span> \xD7 ${c} d\xEDas</div>`).join(''):'Sin bebidas en d\xEDas de dolor alto.';fo.innerHTML=hd.map(r=>[r.des,r.com,r.cen,r.snk].filter(Boolean).join(' \xB7 ')).filter(Boolean).slice(-5).map(f=>`<div style="padding:.22rem 0;border-bottom:1.5px solid #eee;font-size:.38rem;line-height:1.4;">${f}</div>`).join('')||'Sin datos.';}
+  else{sy.innerHTML='<span style="font-size:.38rem;color:#888;">Sin registros con dolor\u22656 a\xFAn.</span>';[ca,fo].forEach(el=>el.innerHTML='Sin datos suficientes.');}
+}
+function refreshSync(){
+  const regs=gR(CK.reg),labs=gR(CK.lab),meds=gR(CK.meds);
+  document.getElementById('stat-reg').textContent=regs.length;document.getElementById('stat-lab').textContent=labs.length;
+  document.getElementById('stat-med').textContent=meds.length;document.getElementById('stat-dias').textContent=new Set(regs.map(r=>r.fecha)).size;
+}
+function exportBackup(){
+  const data={version:6,exportado:new Date().toISOString(),registros:gR(CK.reg),laboratorio:gR(CK.lab),medicamentos:gR(CK.meds),tomas:gR(CK.tomas)};
+  if(!data.registros.length&&!data.laboratorio.length){alert('No hay datos todav\xEDa.');return;}
+  const fname='bitacora_salud_'+new Date().toISOString().slice(0,10)+'.json';
+  const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data,null,2));a.download=fname;a.click();
+  showToast('backup-msg','\u2713 Descargado: '+fname);
+}
+function exportCSV(){
+  const regs=gR(CK.reg);if(!regs.length){alert('Sin registros.');return;}
+  const h=['fecha','hora','dolor','dloc','dtipo','sintomas','sex','suenoH','suenoQ','suenoD','pasos','emin','etipo','energia','des','com','cen','snk','agua','alc_detalle','alcN','caf','est','animo','ps','pd','fc','temp','notas','meds_activos'];
+  const rows=regs.map(r=>h.map(k=>{let v=r[k];if(k==='sintomas'&&Array.isArray(v))v=v.join('|');if(k==='meds_activos'&&Array.isArray(v))v=v.join('|');if(k==='alc_detalle'&&Array.isArray(r.alc))v=r.alc.map(a=>`${a.tipo}:${a.sub}:${a.cant}`).join('|');return'"'+(v!=null?String(v).replace(/"/g,'""'):'')+'"';}).join(','));
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent([h.join(','),...rows].join('\n'));a.download='registros_'+new Date().toISOString().slice(0,10)+'.csv';a.click();showToast('backup-msg','\u2713 CSV descargado');
+}
+function exportLabCSV(){
+  const labs=gR(CK.lab);if(!labs.length){alert('Sin an\xE1lisis.');return;}
+  const rows=labs.map(l=>[l.fecha,l.type,l.v1||'',l.v2||'',l.v3||'',l.v4||'',l.v5||'',l.notas||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFFfecha,tipo,v1,v2,v3,v4,v5,notas\n'+encodeURIComponent(rows.join('\n'));a.download='laboratorio_'+new Date().toISOString().slice(0,10)+'.csv';a.click();showToast('backup-msg','\u2713 CSV lab descargado');
+}
+function copyMedico(){
+  const regs=gR(CK.reg),meds=gR(CK.meds),labs=gR(CK.lab);if(!regs.length){alert('Sin registros.');return;}
+  const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
+  const dolor=regs.map(r=>r.dolor),hd=regs.filter(r=>r.dolor>=6);
+  const afr={};hd.forEach(r=>(r.alc||[]).forEach(a=>{const k=`${a.tipo} (${a.sub})`;afr[k]=(afr[k]||0)+1;}));
+  const fr={};hd.forEach(r=>r.sintomas.forEach(s=>{fr[s]=(fr[s]||0)+1;}));
+  const txt=`RESUMEN BIT\xC1CORA DE SALUD\nGenerado: ${new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'})}\nPer\xEDodo: ${regs[0]?.fecha} al ${regs[regs.length-1]?.fecha}\nTotal: ${regs.length} d\xEDas\n\nDOLOR\nPromedio: ${avg(dolor).toFixed(1)}/10 | M\xE1ximo: ${Math.max(...dolor)}/10 | D\xEDas \u22657: ${regs.filter(r=>r.dolor>=7).length}\n\nSUE\xD1O: ${avg(regs.map(r=>r.suenoH)).toFixed(1)} h/noche promedio\n\nMEDICAMENTOS\n${meds.map(m=>`\u2022 ${m.nombre} ${m.dosis}${m.unidad} \u2014 ${m.frecuencia}`).join('\n')||'No registrados'}\n\nS\xCDNTOMAS (dolor\u22656)\n${Object.entries(fr).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([s,c])=>`\u2022 ${s}: ${c} d\xEDas`).join('\n')||'Sin datos'}\n\nBEBIDAS (dolor alto)\n${Object.entries(afr).map(([k,c])=>`\u2022 ${k}: ${c} d\xEDas`).join('\n')||'Sin registros'}\n\nAN\xC1LISIS\n${labs.slice(-8).map(l=>l.type==='glu'?`\u2022 Glucosa ${l.v1}mg/dL (${l.v2}) ${l.fecha}`:l.type==='bp'?`\u2022 PA ${l.v1}/${l.v2}mmHg ${l.fecha}`:`\u2022 ${l.v1}: ${l.v2}${l.v3||''} ${l.fecha}`).join('\n')||'Sin an\xE1lisis'}`;
+  navigator.clipboard.writeText(txt).then(()=>showToast('backup-msg','\u2713 Resumen copiado')).catch(()=>alert(txt));
+}
+function restoreBackup(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);const msg=document.getElementById('restore-msg');
+      if(!data.registros&&!data.laboratorio){msg.style.color='#A32D2D';msg.textContent='Archivo inv\xE1lido.';return;}
+      let added=0;
+      if(data.registros){const cur=gR(CK.reg);const ids=new Set(cur.map(r=>r.id));const nw=data.registros.filter(r=>!ids.has(r.id));sR(CK.reg,[...cur,...nw]);added+=nw.length;}
+      if(data.laboratorio){const cur=gR(CK.lab);const ids=new Set(cur.map(r=>String(r.id)));const nw=data.laboratorio.filter(r=>!ids.has(String(r.id)));sR(CK.lab,[...cur,...nw]);added+=nw.length;}
+      if(data.medicamentos)sR(CK.meds,data.medicamentos);
+      if(data.tomas){const cur=gR(CK.tomas);const ids=new Set(cur.map(r=>r.id));const nw=data.tomas.filter(r=>!ids.has(r.id));sR(CK.tomas,[...cur,...nw]);}
+      msg.style.color='#3B6D11';msg.textContent=`\u2713 ${added} registros importados.`;refreshSync();
+    }catch(err){document.getElementById('restore-msg').style.color='#A32D2D';document.getElementById('restore-msg').textContent='Error: '+err.message;}
+  };
+  reader.readAsText(file);input.value='';
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(r=>console.log('SW registrado',r)).catch(e=>console.log('SW error',e));
+  });
+}
+
+const now=new Date();
+document.getElementById('r-fecha').value=now.toISOString().slice(0,10);
+document.getElementById('r-hora').value=now.toTimeString().slice(0,5);
+document.querySelectorAll('input[type=range]').forEach(el=>updBg(el));
+loadMedPanel();
+</script>
+</body>
+</html>
